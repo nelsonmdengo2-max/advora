@@ -56,7 +56,6 @@ export default function Home() {
     q3: "Je, ADVORA inachapisha matangazo moja kwa moja?", a3: "Uwezo wa kuchapisha hutegemea kuunganishwa na ruhusa za majukwaa husika. Usidhani akaunti imeunganishwa mpaka hali hiyo ithibitishwe ndani ya mfumo.",
     q4: "Je, naweza kutumia Kiswahili na Kiingereza?", a4: "Ndiyo. ADVORA inaunga mkono Kiswahili na Kiingereza, na usanifu wake unaweza kupanuliwa kwa lugha nyingine.",
     footerText: "Workspace moja. Mawazo mengi. Masoko yenye mpangilio.",
-    disclaimer: "Maudhui yanayotengenezwa na AI ni rasimu ya kuhariri. Hakikisha taarifa, madai na ofa ni sahihi kabla ya kuchapisha.",
   } : {
     navAbout: "About", navFeatures: "Features", navHow: "How it works",
     signIn: "Log in", start: "Get started", eyebrow: "YOUR AI-POWERED MARKETING WORKSPACE",
@@ -90,7 +89,6 @@ export default function Home() {
     q3: "Does ADVORA publish ads automatically?", a3: "Publishing depends on connecting and authorizing the relevant platforms. An account should only be considered connected once its status is confirmed in the app.",
     q4: "Can I use Swahili and English?", a4: "Yes. ADVORA supports Swahili and English, with an architecture that can be extended to more languages.",
     footerText: "One workspace. More ideas. Better organized marketing.",
-    disclaimer: "AI-generated content is a draft for review. Check claims, details and offers before publishing.",
   };
 
   return (
@@ -119,7 +117,7 @@ export default function Home() {
           <div className="inline-flex items-center gap-2 rounded-full border border-[#ded8ff] bg-[#fffefa]/90 px-4 py-2 text-[11px] font-extrabold tracking-[.14em] text-[#315c9b] shadow-sm">
             <span className="grid h-5 w-5 place-items-center rounded-full bg-[#e9eef4] text-sm">✦</span>{copy.eyebrow}
           </div>
-          <h1 className="mt-7 text-[3.25rem] font-extrabold leading-[1.02] tracking-[-.065em] sm:text-6xl lg:text-[4.65rem]">
+          <h1 className="mt-7 text-[3.6rem] font-extrabold leading-[1.02] tracking-[-.055em] sm:text-[4.5rem] lg:text-[5rem]">
             {copy.heroA}<br /><span className="bg-gradient-to-r from-[#245b9e] via-[#367db4] to-[#159b8e] bg-clip-text text-transparent">{copy.heroB}</span>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-[#69677c] sm:text-lg">{copy.heroText}</p>
@@ -233,7 +231,6 @@ export default function Home() {
           <div><Brand /><p className="mt-3 text-xs text-[#89859b]">{copy.footerText}</p><p className="mt-2 text-[10px] text-[#aaa6b8]">© {new Date().getFullYear()} ADVORA. All rights reserved.</p></div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-bold text-[#77738a]"><a href="#about" className="hover:text-[#6246e5]">{copy.navAbout}</a><a href="#features" className="hover:text-[#6246e5]">{copy.navFeatures}</a><Link href="/sign-in" className="hover:text-[#6246e5]">{copy.signIn}</Link><Link href="/sign-up" className="hover:text-[#6246e5]">{copy.start}</Link><a href="tel:+255768799110" className="hover:text-[#6246e5]">0768799110</a></div>
         </div>
-        <p className="mx-auto max-w-7xl px-5 pb-6 text-[10px] leading-5 text-[#aaa6b8] sm:px-8 lg:px-10">{copy.disclaimer}</p>
       </footer>
     </main>
   );
