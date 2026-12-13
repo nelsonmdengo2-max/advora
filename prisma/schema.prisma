@@ -74,14 +74,14 @@ model RateLimitBucket {
 }
 
 model Workspace {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  members     WorkspaceMember[]
-  products    Product[]
-  campaigns   Campaign[]
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  members        WorkspaceMember[]
+  products       Product[]
+  campaigns      Campaign[]
   socialAccounts SocialAccount[]
 }
 
@@ -114,7 +114,7 @@ model SocialAccount {
   workspaceId           String
   platform              SocialPlatform
   platformAccountId     String
-  displayName            String?
+  displayName           String?
   accessTokenEncrypted  String?  @db.Text
   refreshTokenEncrypted String?  @db.Text
   tokenExpiresAt        DateTime?
@@ -151,7 +151,9 @@ model ScheduledPost {
   media       Json?
   scheduledAt DateTime?
   publishedAt DateTime?
-  status      PublishStatus @default(QUEUED)
+  status      PublishStatus @default(DRAFT)
+  approvedAt  DateTime?
+  approvedById String?
   errorCode   String?
   errorMessage String? @db.Text
   attempts    Int      @default(0)
@@ -159,6 +161,7 @@ model ScheduledPost {
   updatedAt   DateTime @updatedAt
   campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   @@index([status, scheduledAt])
+  @@index([campaignId, createdAt])
 }
 
 model BillingPayment {
@@ -236,6 +239,9 @@ enum CampaignStatus {
 }
 
 enum PublishStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
   QUEUED
   PROCESSING
   PUBLISHED
