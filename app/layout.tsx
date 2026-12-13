@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://advora.app"),
   title: { default: "ADVORA — Advertise Smarter. Reach Further.", template: "%s | ADVORA" },
   description: "ADVORA ni jukwaa la AI la kutengeneza matangazo, kupanga kampeni na kusimamia masoko ya biashara yako.",
   applicationName: "ADVORA",

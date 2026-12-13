@@ -7,15 +7,18 @@ if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is required");
 }
 
-const vercelOrigins = [process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
-  .filter((value): value is string => Boolean(value))
-  .map((value) => value.startsWith("http") ? value : `https://${value}`);
+const vercelOrigins = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+].filter((value): value is string => Boolean(value))
+ .map((value) => value.startsWith("http") ? value : `https://${value}`);
 
 const trustedOrigins = Array.from(new Set([
   process.env.BETTER_AUTH_URL,
   process.env.NEXT_PUBLIC_APP_URL,
   ...vercelOrigins
-].filter((value): value is string => Boolean(value))));
+].filter((value): value is string => Boolean(value)));
 
 export const auth = betterAuth({
   appName: "ADVORA",
