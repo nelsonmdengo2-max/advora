@@ -9,7 +9,7 @@ if (!process.env.BETTER_AUTH_SECRET) {
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, { provider: "postgresql" }),
-  emailAndPassword: { enabled: true, requireEmailVerification: true },
+  emailAndPassword: { enabled: true, requireEmailVerification: false },
   user: {
     additionalFields: {
       locale: { type: "string", required: false, defaultValue: "sw", input: true }
