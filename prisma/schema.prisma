@@ -65,7 +65,15 @@ model Verification {
   @@index([identifier])
 }
 
-model RateLimitBucket {\n  key       String   @id\n  count     Int      @default(0)\n  expiresAt DateTime\n  updatedAt DateTime @updatedAt\n  @@index([expiresAt])\n}\n\nmodel Workspace {
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(0)
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+  @@index([expiresAt])
+}
+
+model Workspace {
   id          String   @id @default(cuid())
   name        String
   slug        String   @unique
