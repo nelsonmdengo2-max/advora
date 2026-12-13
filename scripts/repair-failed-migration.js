@@ -5,7 +5,7 @@ const migrationName = "20261213000400_post_approval_workflow";
 const prisma = new PrismaClient();
 
 async function main() {
-  const table = await prisma.$queryRaw`SELECT to_regclass('public._prisma_migrations') AS name`;
+  const table = await prisma.$queryRaw`SELECT to_regclass('public._prisma_migrations')::text AS name`;
   if (!table[0]?.name) return;
   const rows = await prisma.$queryRaw`
     SELECT "migration_name", "finished_at", "rolled_back_at"
