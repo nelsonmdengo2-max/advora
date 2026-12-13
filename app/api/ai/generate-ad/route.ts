@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { consumeRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -31,6 +32,11 @@ export async function POST(req: Request) {
   if (!session) {
     return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
   }
+
+  if (Number(req.headers.get("content-length") || 0) > 32_768) return NextResponse.json({ error: "Ombi ni kubwa mno." }, { status: 413 });
+
+  const rate = await consumeRateLimit({ key: `ai-ad:${session.user.id}`, limit: 10, windowMs: 10 * 60 * 1000 });
+  if (!rate.allowed) return NextResponse.json({ error: "Umefikia kikomo cha maombi ya AI. Jaribu tena baada ya dakika chache." }, { status: 429, headers: { "Retry-After": "600" } });
 
   const parsed = requestSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {

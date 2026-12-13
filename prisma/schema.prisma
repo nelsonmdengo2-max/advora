@@ -65,6 +65,15 @@ model Verification {
   @@index([identifier])
 }
 
+model ApiRateLimit {
+  id              String   @id @default(cuid())
+  bucket          String   @unique
+  count           Int      @default(0)
+  windowStartedAt DateTime
+  updatedAt       DateTime @updatedAt
+  @@index([windowStartedAt])
+}
+
 model Workspace {
   id          String   @id @default(cuid())
   name        String
