@@ -4,6 +4,7 @@ import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import SignOutButton from "@/components/sign-out-button";
+import { Brand } from "@/components/brand";
 import AiAdStudio from "@/components/ai-ad-studio";
 import WorkspaceTools from "@/components/workspace-tools";
 
@@ -26,21 +27,21 @@ export default async function Dashboard() {
     : [0, 0, 0];
 
   return (
-    <main className="min-h-screen bg-[#080b14] text-white">
-      <header className="border-b border-white/10 px-6 py-5">
-        <div className="mx-auto flex max-w-7xl justify-between">
-          <Link href="/" className="font-black tracking-widest">ADVORA<span className="text-cyan-400">.</span></Link>
-          <SignOutButton />
+    <main className="min-h-screen bg-[#080E1B] text-white">
+      <header className="border-b border-white/10 px-5 py-4 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between">
+          <Brand light />
+          <div className="flex items-center gap-5"><span className="hidden text-sm text-slate-400 sm:inline">{session.user.email}</span><SignOutButton /></div>
         </div>
       </header>
-      <section className="mx-auto max-w-7xl px-6 py-12">
-        <p className="text-sm text-cyan-300">DASHIBODI</p>
-        <h1 className="mt-2 text-3xl font-bold">Karibu, {session.user.name}</h1>
+      <section className="mx-auto max-w-7xl px-5 py-10 sm:px-8 sm:py-12">
+        <p className="text-[11px] font-bold tracking-[.2em] text-[#A9E9FF]">DASHIBODI</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">Karibu, {session.user.name}</h1>
         <p className="mt-2 text-slate-400">Simamia shughuli za masoko ya biashara yako sehemu moja.</p>
         {membership ? (
           <>
-            <div className="mt-8 rounded-2xl border border-white/10 bg-[#101827] p-6">
-              <p className="text-xs text-cyan-300">WORKSPACE YAKO</p>
+            <div className="mt-8 rounded-2xl border border-white/10 bg-[#111B2D] p-6">
+              <p className="text-xs font-bold tracking-wider text-[#A9E9FF]">WORKSPACE YAKO</p>
               <h2 className="mt-2 text-2xl font-bold">{membership.workspace.name}</h2>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 {[
@@ -48,17 +49,17 @@ export default async function Dashboard() {
                   ["Kampeni", campaignCount],
                   ["Mitandao iliyounganishwa", socialCount]
                 ].map(([label, value]) => (
-                  <article key={label} className="rounded-xl border border-white/10 bg-[#080d18] p-5">
+                  <article key={label} className="rounded-xl border border-white/10 bg-[#091222] p-5">
                     <p className="text-sm text-slate-400">{label}</p>
-                    <p className="mt-2 text-3xl font-bold text-cyan-300">{value}</p>
+                    <p className="mt-2 text-3xl font-bold text-[#A9E9FF]">{value}</p>
                   </article>
                 ))}
               </div>
             </div>
             <AiAdStudio workspaceId={membership.workspace.id} />
             <WorkspaceTools workspaceId={membership.workspace.id} />
-            <section className="mt-6 rounded-2xl border border-white/10 bg-[#101827] p-5 sm:p-6">
-              <p className="text-xs font-bold tracking-[.18em] text-cyan-300">SOCIAL PUBLISHING</p>
+            <section className="mt-6 rounded-2xl border border-white/10 bg-[#111B2D] p-5 sm:p-6">
+              <p className="text-xs font-bold tracking-[.18em] text-[#A9E9FF]">SOCIAL PUBLISHING</p>
               <h2 className="mt-2 text-xl font-bold">Akaunti za mitandao ya kijamii</h2>
               <p className="mt-2 text-sm leading-6 text-slate-400">
                 Uunganishaji na uchapishaji wa moja kwa moja utahitaji ruhusa za OAuth na programu za Meta, TikTok, LinkedIn na majukwaa husika. Hatutaonyesha akaunti kuwa imeunganishwa wala kudai chapisho limechapishwa bila uthibitisho kutoka kwa jukwaa.
@@ -71,11 +72,12 @@ export default async function Dashboard() {
             </section>
           </>
         ) : (
-          <div className="mt-8 rounded-2xl border border-white/10 bg-[#101827] p-6">
-            <h2 className="text-xl font-bold">Tengeneza workspace yako</h2>
-            <form action="/api/workspace" method="post" className="mt-5 flex max-w-lg flex-col gap-3 sm:flex-row">
-              <input name="name" required minLength={2} maxLength={80} placeholder="Jina la biashara" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#080d18] p-3" />
-              <button className="rounded-xl bg-cyan-400 px-5 py-3 font-bold text-slate-950">Unda workspace</button>
+          <div className="mt-8 max-w-2xl rounded-2xl border border-white/10 bg-[#111B2D] p-6">
+            <h2 className="text-xl font-bold">Karibu ADVORA — tengeneza workspace yako</h2>
+            <p className="mt-2 text-sm leading-6 text-slate-400">Akaunti yako imetengenezwa. Weka jina la biashara au timu yako ili tuanze.</p>
+            <form action="/api/workspace" method="post" className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <input name="name" required minLength={2} maxLength={80} placeholder="Jina la biashara" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-[#091222] p-3 outline-none focus:border-[#8BDDFB]/50" />
+              <button className="rounded-xl bg-[#B6F36A] px-5 py-3 font-bold text-[#111B25]">Unda workspace</button>
             </form>
           </div>
         )}
