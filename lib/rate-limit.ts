@@ -9,7 +9,7 @@ export async function consumeRateLimit(input: {
 }): Promise<RateLimitResult> {
   const now = new Date();
   const cutoff = new Date(now.getTime() - input.windowMs);
-  const rows = await prisma.$queryRaw<Array<{ count: number }>>`
+  const rows = await prisma.$queryRaw<Array<{ count: number; windowStartedAt: Date }>>`
     INSERT INTO "ApiRateLimit" ("id", "bucket", "count", "windowStartedAt", "updatedAt")
     VALUES (${crypto.randomUUID()}, ${input.key}, 1, ${now}, ${now})
     ON CONFLICT ("bucket") DO UPDATE SET
@@ -22,12 +22,12 @@ export async function consumeRateLimit(input: {
         ELSE "ApiRateLimit"."windowStartedAt"
       END,
       "updatedAt" = ${now}
-    RETURNING "count"
+    RETURNING "count", "windowStartedAt"
   `;
   const count = rows[0]?.count ?? input.limit + 1;
   return {
     allowed: count <= input.limit,
     remaining: Math.max(0, input.limit - count),
-    resetAt: new Date(now.getTime() + input.windowMs)
+    resetAt: new Date(new Date(rows[0]?.windowStartedAt ?? now).getTime() + input.windowMs)
   };
 }
