@@ -94,7 +94,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#fbfaff] text-[#17152b]">
+    <main className="min-h-screen overflow-hidden bg-[#f7f7f3] text-[#182235]">
       <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -right-48 -top-56 h-[42rem] w-[42rem] rounded-full bg-[#dcd4ff]/55 blur-[100px]" />
         <div className="absolute -left-56 top-[48rem] h-[38rem] w-[38rem] rounded-full bg-[#d8f5f1]/60 blur-[110px]" />
@@ -109,23 +109,23 @@ export default function Home() {
         </nav>
         <div className="flex items-center gap-2 sm:gap-3">
           <LanguageSwitcher />
-          <Link href="/sign-in" className="hidden rounded-full px-4 py-2.5 text-sm font-bold text-[#393650] transition hover:bg-[#f0edfb] sm:inline-flex">{copy.signIn}</Link>
-          <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-full bg-[#6246e5] px-5 py-3 text-sm font-extrabold text-white shadow-[0_8px_24px_rgba(98,70,229,.22)] transition hover:-translate-y-0.5 hover:bg-[#5035d0]">{copy.start}<span aria-hidden="true">↗</span></Link>
+          <Link href="/sign-in" className="hidden rounded-full px-4 py-2.5 text-sm font-bold text-[#34445a] transition hover:bg-[#f0edfb] sm:inline-flex">{copy.signIn}</Link>
+          <Link href="/sign-up" className="inline-flex items-center gap-2 rounded-full bg-[#245b9e] px-5 py-3 text-sm font-extrabold text-white shadow-[0_8px_24px_rgba(36,91,158,.2)] transition hover:-translate-y-0.5 hover:bg-[#174477]">{copy.start}<span aria-hidden="true">↗</span></Link>
         </div>
       </header>
 
       <section className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-12 sm:px-8 lg:grid-cols-[.92fr_1.08fr] lg:px-10 lg:pb-28 lg:pt-20">
         <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#ded8ff] bg-white/80 px-4 py-2 text-[11px] font-extrabold tracking-[.14em] text-[#6349d8] shadow-sm">
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#eeeaff] text-sm">✦</span>{copy.eyebrow}
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#ded8ff] bg-[#fffefa]/90 px-4 py-2 text-[11px] font-extrabold tracking-[.14em] text-[#315c9b] shadow-sm">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#e9eef4] text-sm">✦</span>{copy.eyebrow}
           </div>
           <h1 className="mt-7 text-[3.25rem] font-extrabold leading-[1.02] tracking-[-.065em] sm:text-6xl lg:text-[4.65rem]">
-            {copy.heroA}<br /><span className="bg-gradient-to-r from-[#6246e5] via-[#8059e9] to-[#16a99b] bg-clip-text text-transparent">{copy.heroB}</span>
+            {copy.heroA}<br /><span className="bg-gradient-to-r from-[#245b9e] via-[#367db4] to-[#159b8e] bg-clip-text text-transparent">{copy.heroB}</span>
           </h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-[#69677c] sm:text-lg">{copy.heroText}</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/sign-up" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#6246e5] px-7 py-4 text-sm font-extrabold text-white shadow-[0_14px_35px_rgba(98,70,229,.24)] transition hover:-translate-y-1 hover:bg-[#5035d0]">{copy.primary}<span className="text-lg">→</span></Link>
-            <a href="#how" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-[#e5e1f0] bg-white px-7 py-4 text-sm font-bold text-[#393650] transition hover:border-[#c9c0f4] hover:bg-[#f8f6ff]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#f0edff] text-xs text-[#6246e5]">▶</span>{copy.secondary}</a>
+            <Link href="/sign-up" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#6246e5] px-7 py-4 text-sm font-extrabold text-white shadow-[0_14px_35px_rgba(36,91,158,.22)] transition hover:-translate-y-1 hover:bg-[#5035d0]">{copy.primary}<span className="text-lg">→</span></Link>
+            <a href="#how" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-[#e5e1f0] bg-[#fffefa] px-7 py-4 text-sm font-bold text-[#393650] transition hover:border-[#c9c0f4] hover:bg-[#f8f6ff]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#e9eef4] text-xs text-[#245b9e]">▶</span>{copy.secondary}</a>
           </div>
           <p className="mt-6 text-xs font-medium text-[#9290a2]">{copy.note}</p>
           <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3 text-xs font-semibold text-[#77758a]">
@@ -143,7 +143,7 @@ export default function Home() {
               <span className="rounded-full bg-[#effaf6] px-3 py-1.5 text-[9px] font-extrabold tracking-wide text-[#168b72]">● WORKSPACE</span>
             </div>
             <div className="grid grid-cols-[118px_1fr] gap-3 pt-3 sm:grid-cols-[145px_1fr] sm:gap-4">
-              <aside className="rounded-2xl bg-[#f7f6fc] p-3">
+              <aside className="rounded-2xl bg-[#f0f1ee] p-3">
                 <p className="mb-4 px-2 text-[8px] font-extrabold tracking-[.16em] text-[#aaa6bb]">MENU</p>
                 {[["⌂",copy.overview,true],["✦",copy.createAd,false],["▦",copy.productLibrary,false],["◫",copy.campaigns,false]].map(([icon,label,active]) => <div key={String(label)} className={`mb-1 flex items-center gap-2 rounded-xl px-2 py-2.5 text-[9px] font-bold ${active ? "bg-white text-[#6246e5] shadow-sm" : "text-[#858196]"}`}><span className="text-sm">{icon}</span><span className="truncate">{label}</span></div>)}
                 <div className="mt-8 rounded-xl bg-gradient-to-br from-[#ece8ff] to-[#e4f7f3] p-3"><span className="text-base text-[#6246e5]">✧</span><p className="mt-2 text-[9px] font-extrabold text-[#494268]">AI Assistant</p><p className="mt-1 text-[8px] leading-4 text-[#89849e]">Your creative partner.</p></div>
@@ -151,11 +151,11 @@ export default function Home() {
               <div className="min-w-0">
                 <div className="flex items-center justify-between"><div><p className="text-[9px] text-[#aaa6b8]">{copy.welcome}</p><h3 className="mt-1 text-sm font-extrabold text-[#25223c] sm:text-base">{copy.overview}</h3></div><span className="rounded-lg border border-[#efedf5] px-2 py-1.5 text-[8px] font-bold text-[#77738b]">{copy.thisWeek}⌄</span></div>
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {[[copy.campaigns,"08","◫"],[copy.productLibrary,"24","▦"],[copy.drafts,"16","✦"]].map(([label,value,icon]) => <div key={label} className="rounded-xl border border-[#efedf6] bg-white p-2.5 sm:p-3"><span className="text-sm text-[#765fe0]">{icon}</span><p className="mt-2 text-base font-extrabold text-[#28253e]">{value}</p><p className="mt-0.5 truncate text-[8px] font-semibold text-[#9692a6]">{label}</p></div>)}
+                  {[[copy.campaigns,"08","◫"],[copy.productLibrary,"24","▦"],[copy.drafts,"16","✦"]].map(([label,value,icon]) => <div key={label} className="rounded-xl border border-[#efedf6] bg-white p-2.5 sm:p-3"><span className="text-sm text-[#765fe0]">{icon}</span><p className="mt-2 text-base font-extrabold text-[#25354a]">{value}</p><p className="mt-0.5 truncate text-[8px] font-semibold text-[#9692a6]">{label}</p></div>)}
                 </div>
-                <div className="mt-3 rounded-2xl border border-[#eeeaf8] bg-[#fcfbff] p-3 sm:p-4">
+                <div className="mt-3 rounded-2xl border border-[#eeeaf8] bg-[#f4f5f1] p-3 sm:p-4">
                   <div className="flex items-center justify-between"><div><p className="text-[10px] font-extrabold text-[#302c48]">{copy.ready}</p><p className="mt-1 text-[8px] text-[#9692a6]">{copy.prompt}</p></div><span className="grid h-8 w-8 place-items-center rounded-xl bg-[#eeeaff] text-[#6246e5]">✦</span></div>
-                  <div className="mt-3 rounded-xl border border-[#eae6f5] bg-white p-3"><p className="text-[8px] font-bold text-[#a09caf]">PRODUCT BRIEF</p><p className="mt-2 text-[9px] leading-5 text-[#68647b]">{copy.sampleText}</p><div className="mt-3 flex flex-wrap gap-1.5">{[copy.studioTag1,copy.studioTag2,copy.studioTag3].map(tag=><span key={tag} className="rounded-full bg-[#f2efff] px-2 py-1 text-[7px] font-bold text-[#6d58cf]">{tag}</span>)}</div></div>
+                  <div className="mt-3 rounded-xl border border-[#eae6f5] bg-white p-3"><p className="text-[8px] font-bold text-[#a09caf]">PRODUCT BRIEF</p><p className="mt-2 text-[9px] leading-5 text-[#68647b]">{copy.sampleText}</p><div className="mt-3 flex flex-wrap gap-1.5">{[copy.studioTag1,copy.studioTag2,copy.studioTag3].map(tag=><span key={tag} className="rounded-full bg-[#e9eef4] px-2 py-1 text-[7px] font-bold text-[#6d58cf]">{tag}</span>)}</div></div>
                   <div className="mt-3 flex items-center justify-between rounded-xl bg-[#6246e5] px-3 py-2.5 text-[9px] font-extrabold text-white"><span>{copy.generate}</span><span>✦</span></div>
                 </div>
               </div>
@@ -166,18 +166,18 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="relative z-10 border-y border-[#eeebf5] bg-white/75">
-        <div className="mx-auto max-w-7xl px-5 py-7 text-center sm:px-8 lg:px-10"><p className="text-[9px] font-extrabold tracking-[.2em] text-[#aaa6b8]">{copy.trusted}</p><div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">{channels.map((channel,i)=><span key={channel} className="flex items-center gap-2 text-xs font-extrabold text-[#77738a]"><span className={`grid h-7 w-7 place-items-center rounded-lg text-[10px] ${i%2===0?"bg-[#f0edff] text-[#7057df]":"bg-[#eaf8f5] text-[#168e82]"}`}>{["f","◎","♪","in","◉","𝕏"][i]}</span>{channel}</span>)}</div></div>
+      <section className="relative z-10 border-y border-[#eeebf5] bg-[#fffefa]/85">
+        <div className="mx-auto max-w-7xl px-5 py-7 text-center sm:px-8 lg:px-10"><p className="text-[9px] font-extrabold tracking-[.2em] text-[#aaa6b8]">{copy.trusted}</p><div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">{channels.map((channel,i)=><span key={channel} className="flex items-center gap-2 text-xs font-extrabold text-[#77738a]"><span className={`grid h-7 w-7 place-items-center rounded-lg text-[10px] ${i%2===0?"bg-[#f0edff] text-[#315f9d]":"bg-[#eaf8f5] text-[#168e82]"}`}>{["f","◎","♪","in","◉","𝕏"][i]}</span>{channel}</span>)}</div></div>
       </section>
 
       <section id="about" className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:px-10 lg:py-28">
         <div><p className="text-[10px] font-extrabold tracking-[.2em] text-[#7057df]">{copy.aboutEyebrow}</p><h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-[-.045em] sm:text-5xl">{copy.aboutTitle}</h2><p className="mt-6 max-w-xl text-sm leading-8 text-[#77738a] sm:text-base">{copy.aboutText}</p><Link href="/sign-up" className="mt-8 inline-flex items-center gap-2 text-sm font-extrabold text-[#6246e5] hover:text-[#3821b6]">{copy.primary} <span>→</span></Link></div>
         <div className="grid gap-4 sm:grid-cols-2">
-          {features.slice(0,4).map((feature,i)=><article key={feature.number} className={`rounded-[1.5rem] border border-[#eeeaf5] bg-white p-6 shadow-[0_12px_40px_rgba(46,35,89,.04)] transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(46,35,89,.09)] ${i===1?"sm:translate-y-7":""}`}><span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f0edff] to-[#e8f8f4] text-2xl text-[#7057df]">{feature.icon}</span><h3 className="mt-6 text-base font-extrabold text-[#29263f]">{feature.title}</h3><p className="mt-3 text-xs leading-7 text-[#858196]">{feature.text}</p></article>)}
+          {features.slice(0,4).map((feature,i)=><article key={feature.number} className={`rounded-[1.5rem] border border-[#eeeaf5] bg-white p-6 shadow-[0_12px_40px_rgba(46,35,89,.04)] transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(46,35,89,.09)] ${i===1?"sm:translate-y-7":""}`}><span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f0edff] to-[#e8f8f4] text-2xl text-[#7057df]">{feature.icon}</span><h3 className="mt-6 text-base font-extrabold text-[#25354a]">{feature.title}</h3><p className="mt-3 text-xs leading-7 text-[#858196]">{feature.text}</p></article>)}
         </div>
       </section>
 
-      <section id="features" className="relative z-10 bg-[#f4f1ff]">
+      <section id="features" className="relative z-10 bg-[#eeefeb]">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
           <div className="mx-auto max-w-2xl text-center"><p className="text-[10px] font-extrabold tracking-[.2em] text-[#7057df]">{copy.featuresEyebrow}</p><h2 className="mt-5 text-3xl font-extrabold tracking-[-.045em] sm:text-5xl">{copy.featuresTitle}</h2><p className="mt-5 text-sm leading-8 text-[#77738a] sm:text-base">{copy.featuresText}</p></div>
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{features.map((feature)=><article key={feature.number} className="rounded-[1.5rem] border border-white bg-white p-6 shadow-[0_12px_35px_rgba(46,35,89,.045)]"><p className="text-[10px] font-extrabold tracking-widest text-[#9d91e7]">{feature.number} / ADVORA</p><span className="mt-7 grid h-12 w-12 place-items-center rounded-2xl bg-[#f0edff] text-2xl text-[#7057df]">{feature.icon}</span><h3 className="mt-6 text-base font-extrabold">{feature.title}</h3><p className="mt-3 text-xs leading-7 text-[#858196]">{feature.text}</p></article>)}</div>
@@ -212,15 +212,15 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="relative z-10 border-y border-[#eeebf5] bg-white">
+      <section className="relative z-10 border-y border-[#eeebf5] bg-[#fffefa]">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center lg:px-10 lg:py-20">
           <div><p className="text-[10px] font-extrabold tracking-[.2em] text-[#7057df]">{copy.channelsEyebrow}</p><h2 className="mt-5 text-3xl font-extrabold tracking-[-.045em] sm:text-4xl">{copy.channelsTitle}</h2><p className="mt-5 text-sm leading-8 text-[#77738a]">{copy.channelsText}</p></div>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{channels.map((channel,i)=><div key={channel} className="flex items-center gap-3 rounded-2xl border border-[#eeeaf5] bg-[#fcfbff] p-4"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f0edff] text-sm font-black text-[#7057df]">{["f","◎","♪","in","◉","𝕏"][i]}</span><span className="text-xs font-extrabold text-[#49455f]">{channel}</span></div>)}</div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{channels.map((channel,i)=><div key={channel} className="flex items-center gap-3 rounded-2xl border border-[#eeeaf5] bg-[#fcfbff] p-4"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#f0f2f4] text-[#24364d]"><SocialIcon channel={channel} /></span><span className="text-xs font-extrabold text-[#3d4c60]">{channel}</span></div>)}</div>
         </div>
       </section>
 
       <section className="relative z-10 mx-auto max-w-5xl px-5 py-20 sm:px-8 lg:py-28">
-        <div className="rounded-[2rem] bg-gradient-to-br from-[#6246e5] via-[#7056df] to-[#159b8e] px-7 py-12 text-center text-white shadow-[0_25px_70px_rgba(87,65,195,.2)] sm:px-14 sm:py-16"><p className="text-[10px] font-extrabold tracking-[.2em] text-white/70">ADVORA · AI MARKETING WORKSPACE</p><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-[-.045em] sm:text-5xl">{copy.ctaTitle}</h2><p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-white/80">{copy.ctaText}</p><Link href="/sign-up" className="mt-8 inline-flex rounded-full bg-white px-7 py-4 text-sm font-extrabold text-[#5239cd] transition hover:-translate-y-1 hover:bg-[#f3f0ff]">{copy.start} ↗</Link></div>
+        <div className="rounded-[2rem] bg-gradient-to-br from-[#245b9e] via-[#347bb0] to-[#159b8e] px-7 py-12 text-center text-white shadow-[0_25px_70px_rgba(87,65,195,.2)] sm:px-14 sm:py-16"><p className="text-[10px] font-extrabold tracking-[.2em] text-white/70">ADVORA · AI MARKETING WORKSPACE</p><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-[-.045em] sm:text-5xl">{copy.ctaTitle}</h2><p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-white/80">{copy.ctaText}</p><Link href="/sign-up" className="mt-8 inline-flex rounded-full bg-white px-7 py-4 text-sm font-extrabold text-[#5239cd] transition hover:-translate-y-1 hover:bg-[#f3f0ff]">{copy.start} ↗</Link></div>
       </section>
 
       <section className="relative z-10 mx-auto max-w-4xl px-5 pb-20 sm:px-8 lg:pb-28">
@@ -237,6 +237,16 @@ export default function Home() {
       </footer>
     </main>
   );
+}
+
+function SocialIcon({ channel }: { channel: string }) {
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  if (channel === "Facebook") return <svg viewBox="0 0 24 24" className="h-5 w-5" aria-label="Facebook"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>;
+  if (channel === "Instagram") return <svg viewBox="0 0 24 24" className="h-5 w-5" aria-label="Instagram" {...common}><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.7" cy="6.6" r=".9" fill="currentColor" stroke="none"/></svg>;
+  if (channel === "TikTok") return <svg viewBox="0 0 24 24" className="h-5 w-5" aria-label="TikTok" fill="currentColor"><path d="M15.8 3c.3 2.1 1.5 3.4 3.7 3.6v3.2a8.3 8.3 0 0 1-3.7-1.1v6.6a5.8 5.8 0 1 1-5.8-5.8c.4 0 .8 0 1.2.1v3.3a2.7 2.7 0 1 0 1.5 2.4V3z"/></svg>;
+  if (channel === "LinkedIn") return <svg viewBox="0 0 24 24" className="h-5 w-5" aria-label="LinkedIn" fill="currentColor"><path d="M5.2 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3.5 9h3.4v11.5H3.5zm5.5 0h3.3v1.6h.1A3.6 3.6 0 0 1 15.7 8c3.5 0 4.2 2.3 4.2 5.2v7.3h-3.4V14c0-1.5 0-3.3-2-3.3s-2.2 1.6-2.2 3.2v6.6H9z"/></svg>;
+  if (channel === "WhatsApp") return <svg viewBox="0 0 24 24" className="h-5 w-5" aria-label="WhatsApp" {...common}><path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3.5 20l1.2-4.4a8.2 8.2 0 1 1 15.5-3.9Z"/><path d="M8.5 7.8c.3-.5.6-.5.9-.5h.5c.2 0 .4.1.5.4l.8 1.9c.1.2.1.4-.1.6l-.6.7c-.2.2-.2.4 0 .7.6 1 1.4 1.8 2.5 2.4.3.2.5.2.7-.1l.8-.9c.2-.2.4-.3.7-.2l1.8.9c.3.1.4.3.4.5 0 .3-.2 1.2-.8 1.6-.6.5-1.3.7-2.1.5-1.1-.3-2.4-.9-3.8-2.2-1.2-1.1-2.1-2.5-2.4-3.5-.3-.9.1-2.1.7-2.8Z"/></svg>;
+  return <svg viewBox="0 0 24 24" className="h-5 w-5" aria-label="X" fill="currentColor"><path d="M18.9 3H22l-6.8 7.8L23.2 21h-6.3l-4.9-6.4L6.4 21H3.2l7.3-8.4L2.8 3h6.5l4.4 5.9zm-1.1 16h1.7L8.3 4.9H6.5z"/></svg>;
 }
 
 function BrandMarkMini() {
