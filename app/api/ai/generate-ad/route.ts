@@ -36,7 +36,13 @@ export async function POST(req: Request) {
   if (Number(req.headers.get("content-length") || 0) > 32_768) return NextResponse.json({ error: "Ombi ni kubwa mno." }, { status: 413 });
 
   const rate = await consumeRateLimit({ key: `ai-ad:${session.user.id}`, limit: 10, windowMs: 10 * 60 * 1000 });
-  if (!rate.allowed) return NextResponse.json({ error: "Umefikia kikomo cha maombi ya AI. Jaribu tena baada ya dakika chache." }, { status: 429, headers: { "Retry-After": "600" } });
+  if (!rate.allowed) {
+    const retryAfter = Math.max(1, Math.ceil((rate.resetAt.getTime() - Date.now()) / 1000));
+    return NextResponse.json(
+      { error: "Umefikia kikomo cha maombi ya AI. Jaribu tena baada ya dakika chache." },
+      { status: 429, headers: { "Retry-After": String(retryAfter) } }
+    );
+  }
 
   const parsed = requestSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
