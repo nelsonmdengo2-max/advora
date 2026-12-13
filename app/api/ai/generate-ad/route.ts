@@ -41,6 +41,11 @@ export async function POST(req: Request) {
   }
 
   const input = parsed.data;
+  const { enforceRateLimit } = await import("@/lib/rate-limit");
+  const rate = await enforceRateLimit(`ai:${session.user.id}`, 10, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json({ error: "Umefikia kikomo cha maombi ya AI. Jaribu tena baada ya dakika moja." }, { status: 429, headers: { "Retry-After": "60" } });
+  }
   const membership = await prisma.workspaceMember.findFirst({
     where: { workspaceId: input.workspaceId, userId: session.user.id },
     select: { id: true }

@@ -14,9 +14,9 @@ const inputSchema = z.object({
 async function authorize(workspaceId: string, userId: string, id: string) {
   const member = await prisma.workspaceMember.findFirst({
     where: { workspaceId, userId },
-    select: { id: true }
+    select: { id: true, role: true }
   });
-  if (!member) return false;
+  if (!member || !["OWNER", "ADMIN", "MANAGER"].includes(member.role)) return false;
   const campaign = await prisma.campaign.findFirst({
     where: { id, workspaceId },
     select: { id: true }
