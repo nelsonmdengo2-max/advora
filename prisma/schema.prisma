@@ -161,6 +161,47 @@ model ScheduledPost {
   @@index([status, scheduledAt])
 }
 
+model BillingPayment {
+  id                String   @id @default(cuid())
+  userId            String
+  workspaceId       String
+  plan              String
+  provider          String   @default("SETTLO")
+  providerSessionId String   @unique
+  providerPaymentId String?  @unique
+  merchantReference String   @unique
+  checkoutUrl       String
+  amountTzs         Int
+  currency          String   @default("TZS")
+  status            String   @default("PENDING")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  @@index([workspaceId, createdAt])
+  @@index([userId, status])
+}
+
+model BillingSubscription {
+  id          String   @id @default(cuid())
+  workspaceId String   @unique
+  plan        String
+  status      String   @default("ACTIVE")
+  provider    String   @default("SETTLO")
+  startedAt   DateTime @default(now())
+  currentPeriodEnd DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([status, currentPeriodEnd])
+}
+
+model PaymentWebhookEvent {
+  id          String   @id @default(cuid())
+  provider    String   @default("SETTLO")
+  eventId     String   @unique
+  eventType   String
+  processedAt DateTime @default(now())
+  @@index([provider, processedAt])
+}
+
 enum WorkspaceRole {
   OWNER
   ADMIN
