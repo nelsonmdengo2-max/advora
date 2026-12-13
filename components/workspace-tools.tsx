@@ -48,7 +48,39 @@ export default function WorkspaceTools({ workspaceId }: Props) {
     finally { setBusy(false); }
   }
 
+  async function mutate(kind: "products" | "campaigns", id: string, method: "PATCH" | "DELETE", body: Record<string, string | null>) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/" + kind + "/" + encodeURIComponent(id), {
+        method, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ workspaceId, ...body })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Imeshindikana kufanya mabadiliko.");
+      await load();
+      setNotice(method === "DELETE" ? "Taarifa imefutwa." : "Mabadiliko yamehifadhiwa.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Hitilafu imetokea."); }
+    finally { setBusy(false); }
+  }
+
+  function editProduct(p: Product) {
+    const name = window.prompt("Jina la bidhaa:", p.name);
+    if (name === null) return;
+    const description = window.prompt("Maelezo ya bidhaa:", p.description || "");
+    if (description === null) return;
+    void mutate("products", p.id, "PATCH", { name, description });
+  }
+
+  function editCampaign(c: Campaign) {
+    const name = window.prompt("Jina la kampeni:", c.name);
+    if (name === null) return;
+    const objective = window.prompt("Lengo la kampeni:", c.objective || "");
+    if (objective === null) return;
+    void mutate("campaigns", c.id, "PATCH", { name, objective });
+  }
+
   const input = "mt-2 w-full rounded-xl border border-white/10 bg-[#080d18] p-3 text-white outline-none focus:border-cyan-300";
+  const action = "rounded-lg border border-white/10 px-2 py-1 text-xs text-slate-300 hover:bg-white/5 disabled:opacity-50";
   return <section className="mt-6 grid gap-6 lg:grid-cols-2">
     <div className="rounded-2xl border border-white/10 bg-[#101827] p-5 sm:p-6">
       <p className="text-xs font-bold tracking-[.18em] text-cyan-300">PRODUCT LIBRARY</p>
@@ -59,7 +91,10 @@ export default function WorkspaceTools({ workspaceId }: Props) {
         <button disabled={busy} className="rounded-xl bg-cyan-400 px-5 py-3 font-bold text-slate-950 disabled:opacity-50">Hifadhi bidhaa</button>
       </form>
       <div className="mt-5 space-y-2">
-        {products.length ? products.map((p) => <article key={p.id} className="rounded-xl bg-[#080d18] p-3"><p className="font-semibold">{p.name}</p>{p.description && <p className="mt-1 text-sm text-slate-400">{p.description}</p>}</article>) : <p className="text-sm text-slate-500">Bado hujaongeza bidhaa.</p>}
+        {products.length ? products.map((p) => <article key={p.id} className="rounded-xl bg-[#080d18] p-3">
+          <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{p.name}</p>{p.description && <p className="mt-1 text-sm text-slate-400">{p.description}</p>}</div>
+          <div className="flex shrink-0 gap-2"><button type="button" disabled={busy} onClick={() => editProduct(p)} className={action}>Hariri</button><button type="button" disabled={busy} onClick={() => window.confirm("Ufute bidhaa hii?") && mutate("products", p.id, "DELETE", {})} className={action}>Futa</button></div></div>
+        </article>) : <p className="text-sm text-slate-500">Bado hujaongeza bidhaa.</p>}
       </div>
     </div>
     <div className="rounded-2xl border border-white/10 bg-[#101827] p-5 sm:p-6">
@@ -71,7 +106,10 @@ export default function WorkspaceTools({ workspaceId }: Props) {
         <button disabled={busy} className="rounded-xl bg-cyan-400 px-5 py-3 font-bold text-slate-950 disabled:opacity-50">Unda kampeni</button>
       </form>
       <div className="mt-5 space-y-2">
-        {campaigns.length ? campaigns.map((c) => <article key={c.id} className="flex items-center justify-between gap-3 rounded-xl bg-[#080d18] p-3"><div><p className="font-semibold">{c.name}</p><p className="mt-1 text-xs text-slate-500">{c.objective || "Hakuna lengo lililowekwa"}</p></div><span className="rounded-full border border-white/10 px-2 py-1 text-xs text-cyan-200">{c.status}</span></article>) : <p className="text-sm text-slate-500">Bado hujaanzisha kampeni.</p>}
+        {campaigns.length ? campaigns.map((c) => <article key={c.id} className="rounded-xl bg-[#080d18] p-3">
+          <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="font-semibold">{c.name}</p><p className="mt-1 text-xs text-slate-500">{c.objective || "Hakuna lengo lililowekwa"}</p><p className="mt-1 text-xs text-slate-500">Machapisho: {c._count?.posts ?? 0}</p></div>
+          <div className="flex shrink-0 flex-wrap gap-2"><button type="button" disabled={busy} onClick={() => editCampaign(c)} className={action}>Hariri</button><button type="button" disabled={busy} onClick={() => window.confirm("Ufute kampeni hii na machapisho yake yote?") && mutate("campaigns", c.id, "DELETE", {})} className={action}>Futa</button></div></div>
+        </article>) : <p className="text-sm text-slate-500">Bado hujaanzisha kampeni.</p>}
       </div>
     </div>
     {(error || notice) && <p role="status" className={"lg:col-span-2 rounded-xl p-3 text-sm " + (error ? "bg-red-400/10 text-red-200" : "bg-emerald-400/10 text-emerald-200")}>{error || notice}</p>}
