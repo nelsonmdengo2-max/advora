@@ -124,7 +124,7 @@ export default function Home() {
           </h1>
           <p className="mt-7 max-w-xl text-base leading-8 text-[#69677c] sm:text-lg">{copy.heroText}</p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <Link href="/sign-up" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#6246e5] px-7 py-4 text-sm font-extrabold text-white shadow-[0_14px_35px_rgba(36,91,158,.22)] transition hover:-translate-y-1 hover:bg-[#5035d0]">{copy.primary}<span className="text-lg">→</span></Link>
+            <Link href="/sign-up" className="inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#245b9e] px-7 py-4 text-sm font-extrabold text-white shadow-[0_14px_35px_rgba(36,91,158,.22)] transition hover:-translate-y-1 hover:bg-[#174477]">{copy.primary}<span className="text-lg">→</span></Link>
             <a href="#how" className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-[#e5e1f0] bg-[#fffefa] px-7 py-4 text-sm font-bold text-[#393650] transition hover:border-[#c9c0f4] hover:bg-[#f8f6ff]"><span className="grid h-6 w-6 place-items-center rounded-full bg-[#e9eef4] text-xs text-[#245b9e]">▶</span>{copy.secondary}</a>
           </div>
           <p className="mt-6 text-xs font-medium text-[#9290a2]">{copy.note}</p>
@@ -145,13 +145,13 @@ export default function Home() {
             <div className="grid grid-cols-[118px_1fr] gap-3 pt-3 sm:grid-cols-[145px_1fr] sm:gap-4">
               <aside className="rounded-2xl bg-[#f0f1ee] p-3">
                 <p className="mb-4 px-2 text-[8px] font-extrabold tracking-[.16em] text-[#aaa6bb]">MENU</p>
-                {[["⌂",copy.overview,true],["✦",copy.createAd,false],["▦",copy.productLibrary,false],["◫",copy.campaigns,false]].map(([icon,label,active]) => <div key={String(label)} className={`mb-1 flex items-center gap-2 rounded-xl px-2 py-2.5 text-[9px] font-bold ${active ? "bg-white text-[#6246e5] shadow-sm" : "text-[#858196]"}`}><span className="text-sm">{icon}</span><span className="truncate">{label}</span></div>)}
+                {[["⌂",copy.overview,true],["✦",copy.createAd,false],["▦",copy.productLibrary,false],["◫",copy.campaigns,false]].map(([icon,label,active]) => <div key={String(label)} className={`mb-1 flex items-center gap-2 rounded-xl px-2 py-2.5 text-[9px] font-bold ${active ? "bg-white text-[#245b9e] shadow-sm" : "text-[#858196]"}`}><span className="text-sm">{icon}</span><span className="truncate">{label}</span></div>)}
                 <div className="mt-8 rounded-xl bg-gradient-to-br from-[#ece8ff] to-[#e4f7f3] p-3"><span className="text-base text-[#6246e5]">✧</span><p className="mt-2 text-[9px] font-extrabold text-[#494268]">AI Assistant</p><p className="mt-1 text-[8px] leading-4 text-[#89849e]">Your creative partner.</p></div>
               </aside>
               <div className="min-w-0">
                 <div className="flex items-center justify-between"><div><p className="text-[9px] text-[#aaa6b8]">{copy.welcome}</p><h3 className="mt-1 text-sm font-extrabold text-[#25223c] sm:text-base">{copy.overview}</h3></div><span className="rounded-lg border border-[#efedf5] px-2 py-1.5 text-[8px] font-bold text-[#77738b]">{copy.thisWeek}⌄</span></div>
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {[[copy.campaigns,"08","◫"],[copy.productLibrary,"24","▦"],[copy.drafts,"16","✦"]].map(([label,value,icon]) => <div key={label} className="rounded-xl border border-[#efedf6] bg-white p-2.5 sm:p-3"><span className="text-sm text-[#765fe0]">{icon}</span><p className="mt-2 text-base font-extrabold text-[#25354a]">{value}</p><p className="mt-0.5 truncate text-[8px] font-semibold text-[#9692a6]">{label}</p></div>)}
+                  {[[copy.campaigns,"08","◫"],[copy.productLibrary,"24","▦"],[copy.drafts,"16","✦"]].map(([label,value,icon]) => <div key={label} className="rounded-xl border border-[#efedf6] bg-white p-2.5 sm:p-3"><span className="text-sm text-[#315f9d]">{icon}</span><p className="mt-2 text-base font-extrabold text-[#25354a]">{value}</p><p className="mt-0.5 truncate text-[8px] font-semibold text-[#9692a6]">{label}</p></div>)}
                 </div>
                 <div className="mt-3 rounded-2xl border border-[#eeeaf8] bg-[#f4f5f1] p-3 sm:p-4">
                   <div className="flex items-center justify-between"><div><p className="text-[10px] font-extrabold text-[#302c48]">{copy.ready}</p><p className="mt-1 text-[8px] text-[#9692a6]">{copy.prompt}</p></div><span className="grid h-8 w-8 place-items-center rounded-xl bg-[#eeeaff] text-[#6246e5]">✦</span></div>
@@ -167,11 +167,11 @@ export default function Home() {
       </section>
 
       <section className="relative z-10 border-y border-[#eeebf5] bg-[#fffefa]/85">
-        <div className="mx-auto max-w-7xl px-5 py-7 text-center sm:px-8 lg:px-10"><p className="text-[9px] font-extrabold tracking-[.2em] text-[#aaa6b8]">{copy.trusted}</p><div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">{channels.map((channel,i)=><span key={channel} className="flex items-center gap-2 text-xs font-extrabold text-[#77738a]"><span className={`grid h-7 w-7 place-items-center rounded-lg text-[10px] ${i%2===0?"bg-[#f0edff] text-[#315f9d]":"bg-[#eaf8f5] text-[#168e82]"}`}>{["f","◎","♪","in","◉","𝕏"][i]}</span>{channel}</span>)}</div></div>
+        <div className="mx-auto max-w-7xl px-5 py-7 text-center sm:px-8 lg:px-10"><p className="text-[9px] font-extrabold tracking-[.2em] text-[#aaa6b8]">{copy.trusted}</p><div className="mt-5 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">{channels.map((channel,i)=><span key={channel} className="flex items-center gap-2 text-xs font-extrabold text-[#77738a]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f0f2f4] text-[#24364d]"><SocialIcon channel={channel} /></span>{channel}</span>)}</div></div>
       </section>
 
       <section id="about" className="relative z-10 mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[.8fr_1.2fr] lg:items-center lg:px-10 lg:py-28">
-        <div><p className="text-[10px] font-extrabold tracking-[.2em] text-[#7057df]">{copy.aboutEyebrow}</p><h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-[-.045em] sm:text-5xl">{copy.aboutTitle}</h2><p className="mt-6 max-w-xl text-sm leading-8 text-[#77738a] sm:text-base">{copy.aboutText}</p><Link href="/sign-up" className="mt-8 inline-flex items-center gap-2 text-sm font-extrabold text-[#6246e5] hover:text-[#3821b6]">{copy.primary} <span>→</span></Link></div>
+        <div><p className="text-[10px] font-extrabold tracking-[.2em] text-[#7057df]">{copy.aboutEyebrow}</p><h2 className="mt-5 text-3xl font-extrabold leading-tight tracking-[-.045em] sm:text-5xl">{copy.aboutTitle}</h2><p className="mt-6 max-w-xl text-sm leading-8 text-[#77738a] sm:text-base">{copy.aboutText}</p><Link href="/sign-up" className="mt-8 inline-flex items-center gap-2 text-sm font-extrabold text-[#6246e5] hover:text-[#174477]">{copy.primary} <span>→</span></Link></div>
         <div className="grid gap-4 sm:grid-cols-2">
           {features.slice(0,4).map((feature,i)=><article key={feature.number} className={`rounded-[1.5rem] border border-[#eeeaf5] bg-white p-6 shadow-[0_12px_40px_rgba(46,35,89,.04)] transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(46,35,89,.09)] ${i===1?"sm:translate-y-7":""}`}><span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-[#f0edff] to-[#e8f8f4] text-2xl text-[#7057df]">{feature.icon}</span><h3 className="mt-6 text-base font-extrabold text-[#25354a]">{feature.title}</h3><p className="mt-3 text-xs leading-7 text-[#858196]">{feature.text}</p></article>)}
         </div>
@@ -220,7 +220,7 @@ export default function Home() {
       </section>
 
       <section className="relative z-10 mx-auto max-w-5xl px-5 py-20 sm:px-8 lg:py-28">
-        <div className="rounded-[2rem] bg-gradient-to-br from-[#245b9e] via-[#347bb0] to-[#159b8e] px-7 py-12 text-center text-white shadow-[0_25px_70px_rgba(87,65,195,.2)] sm:px-14 sm:py-16"><p className="text-[10px] font-extrabold tracking-[.2em] text-white/70">ADVORA · AI MARKETING WORKSPACE</p><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-[-.045em] sm:text-5xl">{copy.ctaTitle}</h2><p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-white/80">{copy.ctaText}</p><Link href="/sign-up" className="mt-8 inline-flex rounded-full bg-white px-7 py-4 text-sm font-extrabold text-[#5239cd] transition hover:-translate-y-1 hover:bg-[#f3f0ff]">{copy.start} ↗</Link></div>
+        <div className="rounded-[2rem] bg-gradient-to-br from-[#245b9e] via-[#347bb0] to-[#159b8e] px-7 py-12 text-center text-white shadow-[0_25px_70px_rgba(87,65,195,.2)] sm:px-14 sm:py-16"><p className="text-[10px] font-extrabold tracking-[.2em] text-white/70">ADVORA · AI MARKETING WORKSPACE</p><h2 className="mx-auto mt-5 max-w-3xl text-3xl font-extrabold tracking-[-.045em] sm:text-5xl">{copy.ctaTitle}</h2><p className="mx-auto mt-5 max-w-2xl text-sm leading-8 text-white/80">{copy.ctaText}</p><Link href="/sign-up" className="mt-8 inline-flex rounded-full bg-white px-7 py-4 text-sm font-extrabold text-[#245b9e] transition hover:-translate-y-1 hover:bg-[#f3f0ff]">{copy.start} ↗</Link></div>
       </section>
 
       <section className="relative z-10 mx-auto max-w-4xl px-5 pb-20 sm:px-8 lg:pb-28">
