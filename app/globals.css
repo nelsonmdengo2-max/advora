@@ -9,3 +9,8 @@ button:disabled{cursor:not-allowed}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid #a978ff;outline-offset:3px}
 ::selection{background:rgba(139,77,255,.22)}
+
+@keyframes platformCardIn{0%{opacity:0;transform:translateY(28px) scale(.97)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes platformTitle{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:translateY(0)}}
+.platform-card{opacity:0;animation:platformCardIn .75s cubic-bezier(.2,.75,.25,1) forwards}
+@media(prefers-reduced-motion:reduce){.platform-card{opacity:1;animation:none}}
