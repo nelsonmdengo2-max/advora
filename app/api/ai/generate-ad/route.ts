@@ -1,10 +1,14 @@
-import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { requireApiUser, requireMembership, toErrorResponse, ApiError } from "@/lib/session";
+import { generateAdCopy, aiProviderName, aiModelName, type AdCopyResult } from "@/lib/ai";
+import { assertQuota, recordCredits, getUsage } from "@/lib/usage";
+import { audit } from "@/lib/audit";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
+export const maxDuration = 60;
 
 const requestSchema = z.object({
   workspaceId: z.string().min(1).max(128),
@@ -13,123 +17,90 @@ const requestSchema = z.object({
   audience: z.string().trim().max(300).optional().default("Wateja wanaoweza kununua bidhaa hii"),
   platform: z.enum(["Facebook", "Instagram", "TikTok", "LinkedIn", "WhatsApp", "X"]),
   language: z.enum(["sw", "en"]).default("sw"),
-  tone: z.enum(["professional", "friendly", "persuasive", "luxury", "playful"]).default("persuasive"),
-  offer: z.string().trim().max(300).optional()
+  tone: z.enum(["professional", "friendly", "persuasive", "luxury", "playful", "creative"]).default("persuasive"),
+  offer: z.string().trim().max(300).optional(),
+  save: z.boolean().optional().default(false),
 });
 
-const languageNames = { sw: "Kiswahili", en: "English" } as const;
-const toneNames = {
-  professional: "professional and credible",
-  friendly: "warm and friendly",
-  persuasive: "persuasive without making false promises",
-  luxury: "premium and elegant",
-  playful: "playful and energetic"
-} as const;
-
 export async function POST(req: Request) {
-  const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) {
-    return NextResponse.json({ error: "Tafadhali ingia kwanza." }, { status: 401 });
-  }
-
-  const parsed = requestSchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Taarifa ulizoingiza hazijakamilika au si sahihi.", details: parsed.error.flatten().fieldErrors },
-      { status: 400 }
-    );
-  }
-
-  const input = parsed.data;
-  const { enforceRateLimit } = await import("@/lib/rate-limit");
-  const rate = await enforceRateLimit(`ai:${session.user.id}`, 10, 60_000);
-  if (!rate.allowed) {
-    return NextResponse.json({ error: "Umefikia kikomo cha maombi ya AI. Jaribu tena baada ya dakika moja." }, { status: 429, headers: { "Retry-After": "60" } });
-  }
-  const membership = await prisma.workspaceMember.findFirst({
-    where: { workspaceId: input.workspaceId, userId: session.user.id },
-    select: { id: true }
-  });
-  if (!membership) {
-    return NextResponse.json({ error: "Huna ruhusa ya kutumia workspace hii." }, { status: 403 });
-  }
-
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "AI haijaunganishwa bado. Msimamizi anahitaji kuweka OPENAI_API_KEY kwenye Vercel." },
-      { status: 503 }
-    );
-  }
-
-  const prompt = [
-    "You are ADVORA, a professional advertising copywriter serving businesses in Tanzania and worldwide.",
-    `Write in ${languageNames[input.language]}.`,
-    `Platform: ${input.platform}. Tone: ${toneNames[input.tone]}.`,
-    `Product or service: ${input.productName}.`,
-    `Description: ${input.productDescription}.`,
-    `Target audience: ${input.audience}.`,
-    input.offer ? `Offer: ${input.offer}.` : "",
-    "Create: (1) one strong headline, (2) one ready-to-publish ad caption, (3) a clear call to action, (4) five relevant hashtags.",
-    "Keep the copy natural for the selected language and platform. Do not invent prices, discounts, guarantees, testimonials, product capabilities, or delivery promises. If a detail is not provided, do not claim it. Avoid misleading or prohibited advertising claims.",
-    "Return only valid JSON with keys headline, caption, callToAction, hashtags (array of strings)."
-  ].filter(Boolean).join("\n");
-
   try {
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4.1-mini",
-        input: prompt,
-        max_output_tokens: 700
-      }),
-      signal: AbortSignal.timeout(30000)
-    });
-
-    if (!response.ok) {
-      const errorBody = await response.json().catch(() => ({}));
-      console.error("ADVORA AI provider error", response.status, errorBody?.error?.code || "unknown");
+    if (!rateLimit(`ai-text:${clientIp(req)}`, 12, 60_000).ok) {
+      throw new ApiError(429, "Ombi nyingi za AI. Subiri dakika moja.");
+    }
+    const user = await requireApiUser();
+    const parsed = requestSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: response.status === 429 ? "AI imefikiwa na kikomo cha matumizi. Jaribu tena baadaye." : "Imeshindikana kutengeneza tangazo kwa sasa." },
-        { status: response.status === 429 ? 429 : 502 }
+        { error: "Taarifa ulizoingiza hazijakamilika au si sahihi.", details: parsed.error.flatten().fieldErrors },
+        { status: 400 }
       );
     }
 
-    const data = await response.json();
-    const outputText = data.output_text || data.output?.flatMap((item: { content?: Array<{ type?: string; text?: string }> }) =>
-      item.content?.filter((part) => part.type === "output_text").map((part) => part.text) || []
-    ).join("\n");
+    const input = parsed.data;
+    await requireMembership(input.workspaceId, user.id);
 
-    if (typeof outputText !== "string" || !outputText.trim()) {
-      return NextResponse.json({ error: "AI haikurudisha matokeo yanayosomeka. Jaribu tena." }, { status: 502 });
-    }
-
-    const cleaned = outputText.trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
-    let result: unknown;
-    try {
-      result = JSON.parse(cleaned);
-    } catch {
-      return NextResponse.json({ error: "Matokeo ya AI hayakuwa katika muundo sahihi. Jaribu tena." }, { status: 502 });
-    }
-
-    const outputSchema = z.object({
-      headline: z.string().min(1).max(300),
-      caption: z.string().min(1).max(4000),
-      callToAction: z.string().min(1).max(300),
-      hashtags: z.array(z.string().max(80)).max(10)
+    const workspace = await prisma.workspace.findUnique({
+      where: { id: input.workspaceId },
+      select: { plan: true },
     });
-    const validated = outputSchema.safeParse(result);
-    if (!validated.success) {
-      return NextResponse.json({ error: "Matokeo ya AI hayajakamilika. Jaribu tena." }, { status: 502 });
+
+    // Plan quota check before calling the provider.
+    try {
+      await assertQuota(input.workspaceId, workspace?.plan ?? "FREE", "AI_TEXT");
+    } catch {
+      throw new ApiError(402, "Umefika ukomo wa tangazo za AI wa mpango wako mwezi huu. Boresha mpango ili kuendelea.");
     }
 
-    return NextResponse.json({ result: validated.data });
+    let result: AdCopyResult;
+    try {
+      result = await generateAdCopy({
+        productName: input.productName,
+        productDescription: input.productDescription,
+        audience: input.audience,
+        platform: input.platform,
+        language: input.language,
+        tone: input.tone,
+        offer: input.offer,
+      });
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (code === "RATE_LIMIT") {
+        throw new ApiError(429, "AI imefikiwa na kikomo cha matumizi. Jaribu tena baadaye.");
+      }
+      console.error("ADVORA AI generate-ad failed", error instanceof Error ? error.message : error);
+      throw new ApiError(502, "Imeshindikana kutengeneza tangazo kwa sasa.");
+    }
+
+    // Successful generation counts against the plan quota.
+    await recordCredits({ workspaceId: input.workspaceId, userId: user.id, kind: "AI_TEXT", task: "ad_copy", provider: aiProviderName(), model: aiModelName(), meta: { platform: input.platform, language: input.language } });
+    const usage = (await getUsage(input.workspaceId, workspace?.plan ?? "FREE", ["AI_TEXT"])).find((u) => u.kind === "AI_TEXT")!;
+
+    if (input.save) {
+      await prisma.adContent.create({
+        data: {
+          workspaceId: input.workspaceId,
+          kind: "AD_COPY",
+          platform: input.platform,
+          language: input.language,
+          tone: input.tone,
+          productName: input.productName,
+          payload: result,
+        },
+      });
+    }
+
+    await audit({
+      workspaceId: input.workspaceId,
+      actorId: user.id,
+      actorEmail: user.email,
+      action: "ai.generate_ad",
+      entity: "AI",
+      meta: { provider: aiProviderName(), platform: input.platform, language: input.language },
+      ip: clientIp(req),
+    });
+
+    return NextResponse.json({ result, usage: { aiText: { used: usage.used, limit: usage.limit } } });
   } catch (error) {
-    console.error("ADVORA AI request failed", error instanceof Error ? error.message : "unknown");
-    return NextResponse.json({ error: "Imeshindikana kuwasiliana na huduma ya AI. Jaribu tena." }, { status: 502 });
+    return toErrorResponse(error);
   }
 }

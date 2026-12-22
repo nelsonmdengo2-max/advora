@@ -10,6 +10,11 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  async rewrites() {
+    // Blueprint: versioned REST surface. /api/v1/* mirrors the current API so
+    // external clients can pin v1 while internal callers stay on /api/*.
+    return [{ source: "/api/v1/:path*", destination: "/api/:path*" }];
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   }

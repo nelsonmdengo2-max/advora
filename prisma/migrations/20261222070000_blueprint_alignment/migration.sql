@@ -1,0 +1,107 @@
+/* Blueprint alignment: 6-tier plans, campaign approval flow, extended RBAC,
+   AI credit ledger, brand center, automation workflows, English default locale. */
+
+-- ── Plan ladder: FREE / STARTER / GROWTH / PROFESSIONAL / AGENCY / ENTERPRISE ──
+ALTER TYPE "PlanTier" RENAME VALUE 'BUSINESS' TO 'GROWTH';
+ALTER TYPE "PlanTier" ADD VALUE 'PROFESSIONAL';
+ALTER TYPE "PlanTier" ADD VALUE 'ENTERPRISE';
+
+-- ── Campaign approval flow ──
+ALTER TYPE "CampaignStatus" ADD VALUE 'PENDING_APPROVAL';
+ALTER TYPE "CampaignStatus" ADD VALUE 'APPROVED';
+ALTER TYPE "CampaignStatus" ADD VALUE 'REJECTED';
+
+-- ── Extended workspace roles ──
+ALTER TYPE "WorkspaceRole" ADD VALUE 'EDITOR';
+ALTER TYPE "WorkspaceRole" ADD VALUE 'VIEWER';
+
+-- ── AI usage kinds (video, agent) ──
+ALTER TYPE "UsageKind" ADD VALUE 'AI_VIDEO';
+ALTER TYPE "UsageKind" ADD VALUE 'AI_AGENT';
+
+-- ── English default locale ──
+ALTER TABLE "User" ALTER COLUMN "locale" SET DEFAULT 'en';
+ALTER TABLE "AdContent" ALTER COLUMN "language" SET DEFAULT 'en';
+
+-- ── Brand center ──
+CREATE TABLE "Brand" (
+    "id" TEXT NOT NULL,
+    "workspaceId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "industry" TEXT,
+    "description" TEXT,
+    "toneOfVoice" TEXT,
+    "primaryColor" TEXT DEFAULT '#4F46E5',
+    "secondaryColor" TEXT DEFAULT '#B6F36A',
+    "logoUrl" TEXT,
+    "guidelines" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Brand_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "Brand_workspaceId_createdAt_idx" ON "Brand"("workspaceId", "createdAt");
+ALTER TABLE "Brand" ADD CONSTRAINT "Brand_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "Product" ADD COLUMN "brandId" TEXT;
+CREATE INDEX "Product_brandId_idx" ON "Product"("brandId");
+ALTER TABLE "Product" ADD CONSTRAINT "Product_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "Campaign" ADD COLUMN "brandId" TEXT;
+CREATE INDEX "Campaign_brandId_idx" ON "Campaign"("brandId");
+ALTER TABLE "Campaign" ADD CONSTRAINT "Campaign_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- ── AI credit ledger ──
+CREATE TABLE "CreditLog" (
+    "id" TEXT NOT NULL,
+    "workspaceId" TEXT NOT NULL,
+    "userId" TEXT,
+    "kind" "UsageKind" NOT NULL,
+    "task" TEXT NOT NULL,
+    "provider" TEXT NOT NULL,
+    "model" TEXT NOT NULL,
+    "credits" INTEGER NOT NULL DEFAULT 1,
+    "meta" JSONB,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "CreditLog_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "CreditLog_workspaceId_createdAt_idx" ON "CreditLog"("workspaceId", "createdAt");
+CREATE INDEX "CreditLog_workspaceId_kind_idx" ON "CreditLog"("workspaceId", "kind");
+ALTER TABLE "CreditLog" ADD CONSTRAINT "CreditLog_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- ── Marketing automation ──
+CREATE TYPE "WorkflowTrigger" AS ENUM ('MANUAL', 'DAILY', 'WEEKLY', 'MONTHLY');
+CREATE TYPE "WorkflowRunStatus" AS ENUM ('RUNNING', 'SUCCESS', 'FAILED');
+
+CREATE TABLE "Workflow" (
+    "id" TEXT NOT NULL,
+    "workspaceId" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "description" TEXT,
+    "trigger" "WorkflowTrigger" NOT NULL DEFAULT 'MANUAL',
+    "actions" JSONB NOT NULL,
+    "enabled" BOOLEAN NOT NULL DEFAULT true,
+    "runs" INTEGER NOT NULL DEFAULT 0,
+    "lastRunAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "Workflow_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "Workflow_workspaceId_createdAt_idx" ON "Workflow"("workspaceId", "createdAt");
+ALTER TABLE "Workflow" ADD CONSTRAINT "Workflow_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE "WorkflowRun" (
+    "id" TEXT NOT NULL,
+    "workflowId" TEXT NOT NULL,
+    "status" "WorkflowRunStatus" NOT NULL DEFAULT 'RUNNING',
+    "output" JSONB,
+    "error" TEXT,
+    "startedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "finishedAt" TIMESTAMP(3),
+
+    CONSTRAINT "WorkflowRun_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "WorkflowRun_workflowId_startedAt_idx" ON "WorkflowRun"("workflowId", "startedAt");
+ALTER TABLE "WorkflowRun" ADD CONSTRAINT "WorkflowRun_workflowId_fkey" FOREIGN KEY ("workflowId") REFERENCES "Workflow"("id") ON DELETE CASCADE ON UPDATE CASCADE;

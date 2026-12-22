@@ -1,2 +1,64 @@
-import {headers} from "next/headers"; import {redirect} from "next/navigation"; import {auth} from "@/lib/auth"; import {prisma} from "@/lib/prisma"; import DashboardContent from "@/components/dashboard-content";
-export default async function Dashboard(){const session=await auth.api.getSession({headers:await headers()});if(!session)redirect("/sign-in");const membership=await prisma.workspaceMember.findFirst({where:{userId:session.user.id},include:{workspace:true},orderBy:{createdAt:"asc"}});const [productCount,campaignCount,socialCount,subscription,latestPayment]=membership?await Promise.all([prisma.product.count({where:{workspaceId:membership.workspaceId}}),prisma.campaign.count({where:{workspaceId:membership.workspaceId}}),prisma.socialAccount.count({where:{workspaceId:membership.workspaceId,status:"CONNECTED"}}),prisma.billingSubscription.findUnique({where:{workspaceId:membership.workspaceId},select:{plan:true,status:true,currentPeriodEnd:true}}),prisma.billingPayment.findFirst({where:{workspaceId:membership.workspaceId},orderBy:{createdAt:"desc"},select:{plan:true,status:true,amountTzs:true,createdAt:true}})]):[0,0,0,null,null];const prices={starter:Number(process.env.ADVORA_STARTER_MONTHLY_TZS)||0,business:Number(process.env.ADVORA_BUSINESS_MONTHLY_TZS)||0};return <DashboardContent user={{name:session.user.name,email:session.user.email}} membership={membership?{id:membership.workspace.id,name:membership.workspace.name,role:membership.role}:null} counts={{products:productCount,campaigns:campaignCount,social:socialCount}} billing={{subscription:subscription?{...subscription,currentPeriodEnd:subscription.currentPeriodEnd.toISOString()}:null,latestPayment:latestPayment?{...latestPayment,createdAt:latestPayment.createdAt.toISOString()}:null,prices}}/>}
+export const dynamic = "force-dynamic";
+
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { prisma } from "@/lib/prisma";
+import { getSessionUser, getActiveWorkspace } from "@/lib/session";
+import { getUsage } from "@/lib/usage";
+import { OverviewContent, WorkspaceCreateForm } from "@/components/overview-content";
+import { WORKSPACE_COOKIE } from "@/components/dashboard-shell";
+
+export default async function DashboardOverview() {
+  const bundle = await getSessionUser();
+  if (!bundle) redirect("/sign-in");
+  const user = bundle.user;
+
+  const cookieStore = await cookies();
+  const cookieWorkspaceId = cookieStore.get(WORKSPACE_COOKIE)?.value ?? null;
+  const active = await getActiveWorkspace(user.id, cookieWorkspaceId);
+
+  if (!active) {
+    return (
+      <div>
+        <h1 className="text-3xl font-semibold tracking-tight">{user.name}</h1>
+        <WorkspaceCreateForm />
+      </div>
+    );
+  }
+
+  const workspaceId = active.active.id;
+  const [productCount, campaignCount, socialCount, usage, notifications] = await Promise.all([
+    prisma.product.count({ where: { workspaceId } }),
+    prisma.campaign.count({ where: { workspaceId } }),
+    prisma.socialAccount.count({ where: { workspaceId, status: "CONNECTED" } }),
+    getUsage(workspaceId, active.active.plan, ["AI_TEXT", "AI_IMAGE"]),
+    prisma.notification.findMany({
+      where: { OR: [{ workspaceId }, { userId: user.id }] },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { id: true, title: true, createdAt: true, readAt: true },
+    }),
+  ]);
+
+  const aiText = usage.find((u) => u.kind === "AI_TEXT")!;
+  const aiImage = usage.find((u) => u.kind === "AI_IMAGE")!;
+
+  return (
+    <OverviewContent
+      userName={user.name}
+      workspaceName={active.active.name}
+      plan={active.active.plan}
+      counts={{ products: productCount, campaigns: campaignCount, social: socialCount }}
+      usage={{
+        aiText: { used: aiText.used, limit: aiText.limit },
+        aiImage: { used: aiImage.used, limit: aiImage.limit },
+      }}
+      notifications={notifications.map((n) => ({
+        id: n.id,
+        title: n.title,
+        createdAt: n.createdAt.toISOString(),
+        readAt: n.readAt ? n.readAt.toISOString() : null,
+      }))}
+    />
+  );
+}

@@ -1,21 +1,230 @@
 "use client";
+
 import { useState } from "react";
-import { useLanguage } from "./language-provider";
-type Plan = "STARTER" | "BUSINESS";
-type Props = { workspaceId:string; subscription:{plan:string;status:string;currentPeriodEnd:string}|null; latestPayment:{plan:string;status:string;amountTzs:number;createdAt:string}|null; prices:{starter:number;business:number} };
-const words = {
-sw:{eyebrow:"MPANGO NA MALIPO",title:"Chagua mpango unaokua na biashara yako",subtitle:"Lipa kupitia ukurasa salama wa Settlo. Akaunti itawezeshwa baada ya malipo kuthibitishwa.",starter:"Starter",business:"Business",starterDesc:"Kwa biashara zinazoanza kupanga masoko yao.",businessDesc:"Kwa timu zinazohitaji kampeni na uwezo mpana.",month:"/ mwezi",choose:"Chagua mpango",current:"Mpango wako wa sasa",active:"Unaendelea",pending:"Malipo yanasubiri uthibitisho",expires:"Inaisha",last:"Malipo ya mwisho",none:"Bado huna mpango unaolipiwa.",unavailable:"Bei haijawekwa",loading:"Inaelekeza kwenye malipo…",error:"Imeshindikana kuanzisha malipo. Jaribu tena.",secure:"Malipo yanafanyika kwenye ukurasa wa Settlo. Usiweke taarifa za siri ndani ya ADVORA.",features1:["Workspace moja","Maktaba ya bidhaa","AI Ad Studio","Usimamizi wa kampeni"],features2:["Kila kitu kwenye Starter","Uwezo mkubwa wa kampeni","Zana za timu","Vipengele vya biashara"]},
-en:{eyebrow:"PLAN & BILLING",title:"Choose a plan that grows with your business",subtitle:"Pay through Settlo's secure hosted checkout. Your account activates after payment is verified.",starter:"Starter",business:"Business",starterDesc:"For businesses organizing their marketing.",businessDesc:"For teams that need more campaigns and capacity.",month:"/ month",choose:"Choose plan",current:"Your current plan",active:"Active",pending:"Payment awaiting confirmation",expires:"Ends",last:"Latest payment",none:"You don't have a paid plan yet.",unavailable:"Price not configured",loading:"Redirecting to checkout…",error:"Unable to start checkout. Please try again.",secure:"Payments take place on Settlo's hosted checkout. Never enter secrets inside ADVORA.",features1:["One workspace","Product library","AI Ad Studio","Campaign management"],features2:["Everything in Starter","Higher campaign capacity","Team tools","Business features"]}
-} as const;
-export default function BillingPanel({workspaceId,subscription,latestPayment,prices}:Props){
- const {locale}=useLanguage(), t=words[locale]; const [loading,setLoading]=useState<Plan|null>(null),[error,setError]=useState("");
- const money=(n:number)=>new Intl.NumberFormat(locale==="sw"?"sw-TZ":"en-TZ",{maximumFractionDigits:0}).format(n);
- async function checkout(plan:Plan){setError("");setLoading(plan);try{const r=await fetch("/api/billing/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({workspaceId,plan})});const d=await r.json().catch(()=>null);if(!r.ok||!d?.checkoutUrl)throw new Error();window.location.assign(d.checkoutUrl);}catch{setError(t.error);setLoading(null);}}
- const plans=[{id:"STARTER" as const,name:t.starter,desc:t.starterDesc,price:prices.starter,features:t.features1,featured:false},{id:"BUSINESS" as const,name:t.business,desc:t.businessDesc,price:prices.business,features:t.features2,featured:true}];
- return <section id="billing" className="mt-7 scroll-mt-24 rounded-2xl border border-white/10 bg-[#101A2B] p-5 sm:p-7">
-  <p className="text-[11px] font-bold tracking-[.2em] text-[#A9E9FF]">{t.eyebrow}</p><h2 className="mt-2 text-2xl font-bold">{t.title}</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">{t.subtitle}</p>
-  <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#091222] p-4"><div><p className="text-xs text-slate-400">{t.current}</p><p className="mt-1 text-lg font-bold">{subscription?.plan||"Free"} <span className="ml-2 text-xs text-emerald-300">{subscription?.status==="ACTIVE"?t.active:subscription?.status||""}</span></p><p className="mt-1 text-xs text-slate-500">{subscription? t.expires+": "+new Date(subscription.currentPeriodEnd).toLocaleDateString(locale==="sw"?"sw-TZ":"en-TZ"):t.none}</p></div>{latestPayment&&<div><p className="text-xs text-slate-400">{t.last}</p><p className="mt-1 text-sm font-semibold">{money(latestPayment.amountTzs)} TZS · {latestPayment.status}</p></div>}</div>
-  <div className="mt-5 grid gap-4 md:grid-cols-2">{plans.map(p=><article key={p.id} className={p.featured?"rounded-xl border border-[#B6F36A]/50 bg-[#17251D] p-5":"rounded-xl border border-white/10 bg-[#0B1423] p-5"}><h3 className="text-lg font-bold">{p.name}</h3><p className="mt-1 text-xs text-slate-400">{p.desc}</p><p className="mt-5 text-2xl font-extrabold tabular-nums">{p.price>0?money(p.price):"—"} <span className="text-xs font-medium text-slate-400">{p.price>0?"TZS":t.unavailable}</span></p><p className="mt-1 text-xs text-slate-500">{p.price>0?t.month:""}</p><ul className="mt-5 space-y-2">{p.features.map(f=><li key={f} className="flex gap-2 text-sm text-slate-300"><span className="text-[#B6F36A]">✓</span>{f}</li>)}</ul><button type="button" disabled={loading!==null||p.price<=0||(subscription?.plan===p.id&&subscription.status==="ACTIVE")} onClick={()=>checkout(p.id)} className="mt-6 min-h-11 w-full rounded-lg bg-[#B6F36A] px-4 py-3 text-sm font-extrabold text-[#111B25] hover:bg-[#C8FF7C] disabled:cursor-not-allowed disabled:opacity-50">{loading===p.id?t.loading:subscription?.plan===p.id&&subscription.status==="ACTIVE"?t.active:p.price>0?t.choose:t.unavailable}</button></article>)}</div>
-  {error&&<p role="alert" className="mt-4 rounded-lg border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{error}</p>}<p className="mt-4 text-xs leading-5 text-slate-500">{t.secure}</p>
- </section>;
+import { useRouter } from "next/navigation";
+import { CreditCard, Gauge } from "lucide-react";
+import { toast } from "sonner";
+import { useLanguage } from "@/components/language-provider";
+import { PlansGrid } from "@/components/plans-grid";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Dialog } from "@/components/ui/dialog";
+import { formatDate, formatMoney } from "@/lib/utils";
+import { PLANS } from "@/lib/plans";
+import type { PlanTier } from "@prisma/client";
+
+interface PaymentRow {
+  id: string;
+  amount: string;
+  currency: string;
+  status: string;
+  reference: string;
+  description: string | null;
+  createdAt: string;
+}
+
+interface BillingPanelProps {
+  plan: PlanTier;
+  subscription: { status: string; provider: string; currentPeriodStart: string; currentPeriodEnd: string | null } | null;
+  usage: {
+    aiText: { used: number; limit: number };
+    aiImage: { used: number; limit: number };
+    aiVideo: { used: number; limit: number };
+    aiAgent: { used: number; limit: number };
+    credits: number;
+  };
+  counts: { products: number; campaigns: number; brands: number; workflows: number };
+  payments: PaymentRow[];
+}
+
+function UsageRow({ label, used, limit }: { label: string; used: number; limit: number }) {
+  const percent = limit === -1 ? 0 : Math.min(100, Math.round((used / Math.max(1, limit)) * 100));
+  return (
+    <div>
+      <div className="flex items-center justify-between text-sm">
+        <span className="text-slate-300">{label}</span>
+        <span className="tabular-nums font-semibold text-white">
+          {used} / {limit === -1 ? "∞" : limit}
+        </span>
+      </div>
+      <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10">
+        <div
+          className={percent >= 100 ? "h-full rounded-full bg-red-400" : percent >= 80 ? "h-full rounded-full bg-amber-300" : "h-full rounded-full bg-gradient-to-r from-cyan-300 to-blue-300"}
+          style={{ width: `${limit === -1 ? 100 : Math.max(2, percent)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function BillingPanel({ plan, subscription, usage, counts, payments }: BillingPanelProps) {
+  const { t } = useLanguage();
+  const router = useRouter();
+  const [pendingTier, setPendingTier] = useState<PlanTier | null>(null);
+  const [confirmTier, setConfirmTier] = useState<PlanTier | null>(null);
+  const [busyChange, setBusyChange] = useState(false);
+
+  const planConfig = PLANS[plan];
+
+  async function changePlan(tier: PlanTier) {
+    setBusyChange(true);
+    try {
+      const response = await fetch("/api/billing/change-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ planTier: tier }),
+      });
+      const data = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(data?.error || t("Imeshindikana kufanya mabadiliko."));
+      toast.success(t("Mpango umebadilishwa kuwa {plan}.", { plan: tier }));
+      setConfirmTier(null);
+      router.refresh();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : t("Hitilafu imetokea. Jaribu tena."));
+    } finally {
+      setBusyChange(false);
+      setPendingTier(null);
+    }
+  }
+
+  function onSelectTier(tier: PlanTier) {
+    const price = PLANS[tier].priceUsd;
+    if (price === null) return; // Enterprise goes through /contact
+    setPendingTier(tier);
+    const confirmed = window.confirm(
+      t("Utabadilishwa kwenda mpango wa {plan} kwa {price} kila mwezi (test mode — hakuna malipo halisi). Endelea?", {
+        plan: tier,
+        price: `$${price}`,
+      })
+    );
+    if (confirmed) {
+      void changePlan(tier);
+    } else {
+      setPendingTier(null);
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-[11px] font-bold tracking-[.2em] text-[#A9E9FF]">{t("Mipango na malipo").toUpperCase()}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t("Mpango wako wa sasa")}</h1>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="border-[#B6F36A]/25 bg-gradient-to-br from-[#14213a] to-[#101827]">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-5 w-5 text-[#B6F36A]" /> {plan}
+              </CardTitle>
+              <Badge variant="lime">{subscription?.status ?? "ACTIVE"}</Badge>
+            </div>
+            <p className="text-sm text-slate-400">
+              {planConfig.priceUsd === null
+                ? t("Bei maalum")
+                : planConfig.priceUsd === 0
+                  ? t("Bila malipo")
+                  : `$${planConfig.priceUsd} / ${t("Kila mwezi")}`}
+              {subscription?.currentPeriodEnd ? ` · ${t("Kumaliza:")} ${formatDate(subscription.currentPeriodEnd)}` : ""}
+            </p>
+            <p className="text-xs text-slate-500">{t("Njia ya malipo ya MVP ni ya majaribio. Uunganishaji wa Stripe/Flutterwave unaandaliwa kwa awamu inayofuata.")}</p>
+          </CardHeader>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Gauge className="h-5 w-5 text-cyan-200" /> {t("Matumizi ya mwezi huu")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <UsageRow label={t("Tengeneza matangazo kwa AI")} used={usage.aiText.used} limit={usage.aiText.limit} />
+            <UsageRow label={t("Picha kwa AI")} used={usage.aiImage.used} limit={usage.aiImage.limit} />
+            <UsageRow label={t("Video scripts kwa AI")} used={usage.aiVideo.used} limit={usage.aiVideo.limit} />
+            <UsageRow label={t("Agent tool-calls")} used={usage.aiAgent.used} limit={usage.aiAgent.limit} />
+            <div className="flex items-center justify-between rounded-xl border border-[#B6F36A]/25 bg-[#B6F36A]/[.06] px-4 py-3">
+              <span className="text-sm font-semibold text-[#C7F98D]">{t("AI credits zilizotumika mwezi huu")}</span>
+              <span className="text-lg font-extrabold tabular-nums text-white">{usage.credits}</span>
+            </div>
+            <div className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-slate-400">
+              <span>
+                {t("Bidhaa")}: <span className="font-bold text-white">{counts.products}</span> / {planConfig.limits.products === -1 ? "∞" : planConfig.limits.products}
+              </span>
+              <span>
+                {t("Kampeni")}: <span className="font-bold text-white">{counts.campaigns}</span> / {planConfig.limits.campaigns === -1 ? "∞" : planConfig.limits.campaigns}
+              </span>
+              <span>
+                {t("Brendi")}: <span className="font-bold text-white">{counts.brands}</span> / {planConfig.limits.brands === -1 ? "∞" : planConfig.limits.brands}
+              </span>
+              <span>
+                {t("Automation")}: <span className="font-bold text-white">{counts.workflows}</span> / {planConfig.limits.workspaces === -1 ? "∞" : planConfig.limits.workspaces}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div>
+        <h2 className="mb-4 text-xl font-bold">{t("Mipango ya bei")}</h2>
+        <PlansGrid currentPlan={plan} onSelect={onSelectTier} loadingTier={pendingTier} />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{t("Historia ya malipo")}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {payments.length === 0 ? (
+            <p className="py-4 text-sm text-slate-500">{t("Hakuna malipo bado.")}</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-sm">
+                <thead>
+                  <tr className="border-b border-white/10 text-left text-xs uppercase tracking-wider text-slate-500">
+                    <th className="pb-2 pr-4">{t("Muda")}</th>
+                    <th className="pb-2 pr-4">{t("Maelezo")}</th>
+                    <th className="pb-2 pr-4">{t("Kiasi")}</th>
+                    <th className="pb-2 pr-4">{t("Hali")}</th>
+                    <th className="pb-2">{t("Kumbukumbu")}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/[.06]">
+                  {payments.map((payment) => (
+                    <tr key={payment.id} className="text-slate-300">
+                      <td className="py-3 pr-4">{formatDate(payment.createdAt)}</td>
+                      <td className="py-3 pr-4">{payment.description || "—"}</td>
+                      <td className="py-3 pr-4 font-semibold text-white">{formatMoney(payment.amount, payment.currency)}</td>
+                      <td className="py-3 pr-4">
+                        <Badge variant="success">{t("Imefanikiwa")}</Badge>
+                      </td>
+                      <td className="py-3 font-mono text-xs text-slate-500">{payment.reference}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={confirmTier !== null} onClose={() => setConfirmTier(null)} title={t("Thibitisha mabadiliko ya mpango")}>
+        <p className="text-sm leading-7 text-slate-300">
+          {t("Utabadilishwa kwenda mpango wa {plan} kwa {price} kila mwezi (test mode — hakuna malipo halisi). Endelea?", {
+            plan: confirmTier ?? "",
+            price: confirmTier && PLANS[confirmTier].priceUsd !== null ? `$${PLANS[confirmTier].priceUsd}` : t("Bei maalum"),
+          })}
+        </p>
+        <div className="mt-5 flex gap-3">
+          <Button variant="secondary" className="flex-1" onClick={() => setConfirmTier(null)}>
+            {t("Futa")}
+          </Button>
+          <Button className="flex-1" loading={busyChange} onClick={() => confirmTier && changePlan(confirmTier)}>
+            {t("Thibitisha")}
+          </Button>
+        </div>
+      </Dialog>
+    </div>
+  );
 }

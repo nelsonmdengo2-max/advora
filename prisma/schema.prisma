@@ -1,3 +1,6 @@
+// ADVORA — MVP V1 schema
+// AI-powered marketing & advertising management SaaS (multi-tenant)
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -5,8 +8,10 @@ generator client {
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
-  directUrl = env("POSTGRES_URL_NON_POOLING")
+  directUrl = env("DIRECT_URL")
 }
+
+// ─────────────────────────── Authentication (Better Auth) ───────────────────────────
 
 model User {
   id            String    @id
@@ -14,13 +19,24 @@ model User {
   email         String    @unique
   emailVerified Boolean   @default(false)
   image         String?
-  locale        String    @default("sw")
+  locale        String    @default("en")
+  role          String    @default("USER")
+  status        UserStatus @default(ACTIVE)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
   memberships   WorkspaceMember[]
   campaigns     Campaign[] @relation("CampaignCreator")
+  notifications Notification[]
+  auditLogs     AuditLog[]
+
+  @@index([status])
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
 }
 
 model Session {
@@ -33,6 +49,7 @@ model Session {
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
@@ -51,6 +68,7 @@ model Account {
   password              String?   @db.Text
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+
   @@index([userId])
   @@unique([providerId, accountId])
 }
@@ -62,154 +80,196 @@ model Verification {
   expiresAt  DateTime
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
   @@index([identifier])
 }
 
-model RateLimitBucket {
-  key       String   @id
-  count     Int      @default(0)
-  expiresAt DateTime
-  updatedAt DateTime @updatedAt
-  @@index([expiresAt])
-}
+// ─────────────────────────── Multi-tenant workspace ───────────────────────────
 
 model Workspace {
-  id             String   @id @default(cuid())
-  name           String
-  slug           String   @unique
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  members        WorkspaceMember[]
-  products       Product[]
-  campaigns      Campaign[]
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  logoUrl     String?
+  description String?   @db.Text
+  industry    String?
+  location    String?
+  phone       String?
+  website     String?
+  plan        PlanTier  @default(FREE)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  members     WorkspaceMember[]
+  products    Product[]
+  campaigns   Campaign[]
   socialAccounts SocialAccount[]
+  adContents  AdContent[]
+  mediaAssets MediaAsset[]
+  subscription Subscription?
+  payments    Payment[]
+  usageRecords UsageRecord[]
+  notifications Notification[]
+  auditLogs   AuditLog[]
+  socialPosts SocialPost[]
+  competitors Competitor[]
+  savedAds    SavedAd[]
+  brands      Brand[]
+  workflows   Workflow[]
+  creditLogs  CreditLog[]
+
+  @@index([createdAt])
+}
+
+// ───────────────────────── Brand center ───────────────────────
+
+model Brand {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String
+  industry    String?
+  description String?   @db.Text
+  toneOfVoice String?
+  primaryColor String?  @default("#4F46E5")
+  secondaryColor String? @default("#B6F36A")
+  logoUrl     String?
+  guidelines  String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  products    Product[]
+  campaigns   Campaign[]
+
+  @@index([workspaceId, createdAt])
+}
+
+enum PlanTier {
+  FREE
+  STARTER
+  GROWTH
+  PROFESSIONAL
+  AGENCY
+  ENTERPRISE
 }
 
 model WorkspaceMember {
-  id          String   @id @default(cuid())
+  id          String        @id @default(cuid())
   workspaceId String
   userId      String
   role        WorkspaceRole @default(MEMBER)
-  createdAt   DateTime @default(now())
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@unique([workspaceId, userId])
   @@index([userId])
-}
-
-model Product {
-  id          String   @id @default(cuid())
-  workspaceId String
-  name        String
-  description String?  @db.Text
-  media       Json?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  @@index([workspaceId, createdAt])
-}
-
-model SocialAccount {
-  id                    String   @id @default(cuid())
-  workspaceId           String
-  platform              SocialPlatform
-  platformAccountId     String
-  displayName           String?
-  accessTokenEncrypted  String?  @db.Text
-  refreshTokenEncrypted String?  @db.Text
-  tokenExpiresAt        DateTime?
-  scopes                String[] @default([])
-  status                ConnectionStatus @default(PENDING)
-  createdAt             DateTime @default(now())
-  updatedAt             DateTime @updatedAt
-  workspace             Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  @@unique([platform, platformAccountId])
-  @@index([workspaceId])
-}
-
-model Campaign {
-  id          String   @id @default(cuid())
-  workspaceId String
-  createdById String
-  name        String
-  objective   String?
-  status      CampaignStatus @default(DRAFT)
-  scheduledAt DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  createdBy   User @relation("CampaignCreator", fields: [createdById], references: [id], onDelete: Restrict)
-  posts       ScheduledPost[]
-  @@index([workspaceId, status])
-}
-
-model ScheduledPost {
-  id          String   @id @default(cuid())
-  campaignId  String
-  platform    SocialPlatform
-  caption     String   @db.Text
-  media       Json?
-  scheduledAt DateTime?
-  publishedAt DateTime?
-  status      PublishStatus @default(DRAFT)
-  approvedAt  DateTime?
-  approvedById String?
-  errorCode   String?
-  errorMessage String? @db.Text
-  attempts    Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  @@index([status, scheduledAt])
-  @@index([campaignId, createdAt])
-}
-
-model BillingPayment {
-  id                String   @id @default(cuid())
-  userId            String
-  workspaceId       String
-  plan              String
-  provider          String   @default("SETTLO")
-  providerSessionId String   @unique
-  providerPaymentId String?  @unique
-  merchantReference String   @unique
-  checkoutUrl       String
-  amountTzs         Int
-  currency          String   @default("TZS")
-  status            String   @default("PENDING")
-  createdAt         DateTime @default(now())
-  updatedAt         DateTime @updatedAt
-  @@index([workspaceId, createdAt])
-  @@index([userId, status])
-}
-
-model BillingSubscription {
-  id          String   @id @default(cuid())
-  workspaceId String   @unique
-  plan        String
-  status      String   @default("ACTIVE")
-  provider    String   @default("SETTLO")
-  startedAt   DateTime @default(now())
-  currentPeriodEnd DateTime
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  @@index([status, currentPeriodEnd])
-}
-
-model PaymentWebhookEvent {
-  id          String   @id @default(cuid())
-  provider    String   @default("SETTLO")
-  eventId     String   @unique
-  eventType   String
-  processedAt DateTime @default(now())
-  @@index([provider, processedAt])
 }
 
 enum WorkspaceRole {
   OWNER
   ADMIN
   MANAGER
+  EDITOR
   MEMBER
+  VIEWER
+}
+
+// ─────────────────────────── Products & services ───────────────────────────
+
+model Product {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  brandId        String?
+  name           String
+  description    String?   @db.Text
+  category       String?
+  price          Decimal?  @db.Decimal(14, 2)
+  currency       String    @default("TZS")
+  benefits       String?   @db.Text
+  features       String?   @db.Text
+  targetAudience String?
+  available      Boolean   @default(true)
+  images         Json?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  workspace      Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  brand          Brand?    @relation(fields: [brandId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([brandId])
+}
+
+// ─────────────────────────── Campaigns ───────────────────────────
+
+model Campaign {
+  id             String            @id @default(cuid())
+  workspaceId    String
+  brandId        String?
+  createdById    String
+  name           String
+  description    String?           @db.Text
+  objective      CampaignObjective @default(AWARENESS)
+  budget         Decimal?          @db.Decimal(14, 2)
+  currency       String            @default("TZS")
+  startDate      DateTime?
+  endDate        DateTime?
+  platforms      SocialPlatform[]  @default([])
+  targetAudience String?
+  status         CampaignStatus    @default(DRAFT)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  workspace      Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  brand          Brand?            @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  createdBy      User              @relation("CampaignCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  posts          ScheduledPost[]
+  adContents     AdContent[]
+
+  @@index([workspaceId, status])
+  @@index([brandId])
+}
+
+enum CampaignObjective {
+  AWARENESS
+  TRAFFIC
+  LEADS
+  SALES
+  ENGAGEMENT
+  PRODUCT_PROMOTION
+  APP_PROMOTION
+}
+
+enum CampaignStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  SCHEDULED
+  ACTIVE
+  PAUSED
+  COMPLETED
+  ARCHIVED
+}
+
+// ─────────────────────────── Social integrations (V1.1 ready) ───────────────────────────
+
+model SocialAccount {
+  id                    String           @id @default(cuid())
+  workspaceId           String
+  platform              SocialPlatform
+  platformAccountId     String
+  displayName           String?
+  handle                String?
+  accessTokenEncrypted  String?          @db.Text
+  refreshTokenEncrypted String?          @db.Text
+  tokenExpiresAt        DateTime?
+  scopes                String[]         @default([])
+  status                ConnectionStatus @default(PENDING)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  workspace             Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  socialPosts           SocialPost[]
+
+  @@unique([platform, platformAccountId])
+  @@index([workspaceId])
 }
 
 enum SocialPlatform {
@@ -219,6 +279,7 @@ enum SocialPlatform {
   YOUTUBE
   LINKEDIN
   X
+  WHATSAPP
 }
 
 enum ConnectionStatus {
@@ -229,22 +290,337 @@ enum ConnectionStatus {
   ERROR
 }
 
-enum CampaignStatus {
-  DRAFT
-  SCHEDULED
-  ACTIVE
-  PAUSED
-  COMPLETED
-  ARCHIVED
+model ScheduledPost {
+  id           String        @id @default(cuid())
+  campaignId   String
+  platform     SocialPlatform
+  caption      String        @db.Text
+  media        Json?
+  scheduledAt  DateTime?
+  publishedAt  DateTime?
+  status       PublishStatus @default(QUEUED)
+  errorCode    String?
+  errorMessage String?       @db.Text
+  attempts     Int           @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  campaign     Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledAt])
 }
 
 enum PublishStatus {
-  DRAFT
-  PENDING_APPROVAL
-  APPROVED
   QUEUED
   PROCESSING
   PUBLISHED
   FAILED
   CANCELLED
+}
+
+// ─────────────────────────── Content & media library ───────────────────────────
+
+model AdContent {
+  id          String      @id @default(cuid())
+  workspaceId String
+  campaignId  String?
+  title       String?
+  kind        ContentKind @default(AD_COPY)
+  platform    String?
+  language    String      @default("en")
+  tone        String?
+  productName String?
+  payload     Json
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  campaign    Campaign?   @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, kind])
+}
+
+enum ContentKind {
+  AD_COPY
+  HEADLINE
+  CAPTION
+  DESCRIPTION
+  SLOGAN
+  SALES_COPY
+  IMAGE
+}
+
+model MediaAsset {
+  id          String    @id @default(cuid())
+  workspaceId String
+  name        String?
+  prompt      String?   @db.Text
+  format      String?
+  mimeType    String    @default("image/png")
+  width       Int?
+  height      Int?
+  sizeBytes   Int?
+  data        String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+}
+
+// ─────────────────────────── Subscriptions & billing (mock payments) ───────────────────────────
+
+model Subscription {
+  id                String             @id @default(cuid())
+  workspaceId       String             @unique
+  plan              PlanTier           @default(FREE)
+  status            SubscriptionStatus @default(ACTIVE)
+  provider          String             @default("mock")
+  providerRef       String?
+  currentPeriodStart DateTime          @default(now())
+  currentPeriodEnd  DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  workspace         Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  payments          Payment[]
+
+  @@index([plan, status])
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+  TRIALING
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  workspaceId    String
+  subscriptionId String?
+  amount         Decimal       @db.Decimal(14, 2)
+  currency       String        @default("TZS")
+  status         PaymentStatus @default(SUCCEEDED)
+  provider       String        @default("mock")
+  reference      String        @unique
+  description    String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  workspace      Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+// ─────────────────────────── Usage metering (plan limits) ───────────────────────────
+
+model UsageRecord {
+  id         String    @id @default(cuid())
+  workspaceId String
+  kind       UsageKind
+  period     String
+  count      Int       @default(1)
+  updatedAt  DateTime  @updatedAt
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, kind, period])
+  @@index([workspaceId, kind])
+}
+
+enum UsageKind {
+  AI_TEXT
+  AI_IMAGE
+  AI_VIDEO
+  AI_AGENT
+}
+
+// ─────────────────────────── Notifications & auditing ───────────────────────────
+
+model Notification {
+  id          String           @id @default(cuid())
+  workspaceId String?
+  userId      String?
+  type        NotificationType @default(SYSTEM)
+  title       String
+  body        String?          @db.Text
+  link        String?
+  readAt      DateTime?
+  createdAt   DateTime         @default(now())
+  workspace   Workspace?       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User?            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([userId, createdAt])
+}
+
+enum NotificationType {
+  SYSTEM
+  CAMPAIGN
+  BILLING
+  AI
+  TEAM
+}
+
+model AuditLog {
+  id         String    @id @default(cuid())
+  workspaceId String?
+  actorId    String?
+  actorEmail String?
+  action     String
+  entity     String?
+  entityId   String?
+  meta       Json?
+  ip         String?
+  createdAt  DateTime  @default(now())
+  workspace  Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  actor      User?      @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([action])
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  message   String   @db.Text
+  handled   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// ─────────────────────────── Social planner (standalone publishing) ───────────────────────────
+
+model SocialPost {
+  id              String         @id @default(cuid())
+  workspaceId     String
+  socialAccountId String?
+  platform        SocialPlatform
+  caption         String         @db.Text
+  hashtags        String         @default("")
+  media           Json?
+  scheduledAt     DateTime?
+  publishedAt     DateTime?
+  status          PublishStatus  @default(QUEUED)
+  logs            Json?
+  errorCode       String?
+  errorMessage    String?        @db.Text
+  attempts        Int            @default(0)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  workspace       Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  socialAccount   SocialAccount? @relation(fields: [socialAccountId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status, scheduledAt])
+}
+
+// ─────────────────────────── Marketing intelligence ───────────────────────────
+
+model Competitor {
+  id              String   @id @default(cuid())
+  workspaceId     String
+  name            String
+  website         String?
+  industry        String?
+  platform        String?
+  handle          String?
+  notes           String?  @db.Text
+  researchSummary String?  @db.Text
+  researchAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  workspace       Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  savedAds        SavedAd[]
+
+  @@index([workspaceId])
+}
+
+model SavedAd {
+  id           String     @id @default(cuid())
+  workspaceId  String
+  competitorId String?
+  platform     SocialPlatform
+  headline     String
+  hook         String?    @db.Text
+  format       String?
+  notes        String?    @db.Text
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  workspace    Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  competitor   Competitor? @relation(fields: [competitorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId])
+}
+
+// ───────────────────── AI credit ledger (precise metering) ─────────────────────
+
+model CreditLog {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String?
+  kind        UsageKind
+  task        String
+  provider    String
+  model       String
+  credits     Int       @default(1)
+  meta        Json?
+  createdAt   DateTime  @default(now())
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, createdAt])
+  @@index([workspaceId, kind])
+}
+
+// ───────────────────── Marketing automation workflows ─────────────────────
+
+model Workflow {
+  id          String          @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?         @db.Text
+  trigger     WorkflowTrigger @default(MANUAL)
+  actions     Json
+  enabled     Boolean         @default(true)
+  runs        Int             @default(0)
+  lastRunAt   DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  workspace   Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  runsList    WorkflowRun[]
+
+  @@index([workspaceId, createdAt])
+}
+
+enum WorkflowTrigger {
+  MANUAL
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+model WorkflowRun {
+  id         String            @id @default(cuid())
+  workflowId String
+  status     WorkflowRunStatus @default(RUNNING)
+  output     Json?
+  error      String?           @db.Text
+  startedAt  DateTime          @default(now())
+  finishedAt DateTime?
+  workflow   Workflow          @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@index([workflowId, startedAt])
+}
+
+enum WorkflowRunStatus {
+  RUNNING
+  SUCCESS
+  FAILED
 }
