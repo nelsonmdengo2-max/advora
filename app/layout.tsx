@@ -1,9 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { LanguageProvider } from "@/components/language-provider";
 
-const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "ADVORA — Advertise Smarter. Reach Further.", template: "%s | ADVORA" },
@@ -14,8 +14,8 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "ADVORA", description: "Your AI-powered marketing workspace." },
 };
 
-export const viewport: Viewport = { themeColor: "#f7f7f3", colorScheme: "light" };
+export const viewport: Viewport = { themeColor: "#0a0622", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="sw"><body className={manrope.variable}><LanguageProvider>{children}</LanguageProvider></body></html>;
+  return <html lang="sw"><body className={inter.variable}><LanguageProvider>{children}</LanguageProvider></body></html>;
 }
