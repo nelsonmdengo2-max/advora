@@ -1,11 +1,16 @@
 // scripts/build-migrate.mjs
 // Runs `prisma migrate deploy` during the build (Vercel runs `npm run build`)
-// with resilient DIRECT_URL resolution so a missing variable never breaks the
-// deployment silently:
+// with resilient direct-connection URL resolution so a missing variable never
+// breaks the deployment silently:
 //
-//   1. DIRECT_URL                (documented in .env.example — the correct value)
-//   2. DATABASE_URL_UNPOOLED     (auto-provided by the Neon Vercel integration)
+//   1. DIRECT_URL                (traditional Prisma convention)
+//   2. DATABASE_URL_UNPOOLED     (auto-provided by the Neon Vercel integration;
+//                                 also the variable referenced by the schema)
 //   3. DATABASE_URL              (last resort)
+//
+// The name of the variable referenced by `directUrl` in prisma/schema.prisma
+// is detected automatically and the resolved value is injected under that
+// name, so the schema can reference either variable safely.
 //
 // Resolution order of values: `.env.local` > `.env` > process environment.
 // On Vercel there is no .env file in the repo, so Vercel's injected variables
@@ -51,28 +56,44 @@ if (env.SKIP_MIGRATIONS === "1") {
   process.exit(0);
 }
 
+// Detect which environment variable the schema's `directUrl` references.
+const schemaPath = resolve(process.cwd(), "prisma/schema.prisma");
+let directEnvName = "DIRECT_URL";
+if (existsSync(schemaPath)) {
+  const schemaText = readFileSync(schemaPath, "utf8");
+  const match = schemaText.match(
+    /directUrl\s*=\s*env\(\s*["']([A-Za-z_][A-Za-z0-9_]*)["']\s*\)/
+  );
+  if (match) directEnvName = match[1];
+}
+
 const directUrl = env.DIRECT_URL || env.DATABASE_URL_UNPOOLED || env.DATABASE_URL;
 
 if (!directUrl) {
   console.error(
     "[build-migrate] No DIRECT_URL, DATABASE_URL_UNPOOLED or DATABASE_URL found.\n" +
-      "               Set DATABASE_URL (and ideally DIRECT_URL, non-pooled) in the\n" +
+      "               Set DATABASE_URL (and ideally a non-pooled URL) in the\n" +
       "               deployment environment, or set SKIP_MIGRATIONS=1 to skip."
   );
   process.exit(1);
 }
 
-if (!env.DIRECT_URL) {
-  const source = env.DATABASE_URL_UNPOOLED ? "DATABASE_URL_UNPOOLED" : "DATABASE_URL";
+if (!env[directEnvName]) {
+  const source = env.DIRECT_URL
+    ? "DIRECT_URL"
+    : env.DATABASE_URL_UNPOOLED
+      ? "DATABASE_URL_UNPOOLED"
+      : "DATABASE_URL";
   console.log(
-    `[build-migrate] DIRECT_URL is not set — falling back to ${source} for migrations.\n` +
-      "                Recommended: set DIRECT_URL to the non-pooled connection string\n" +
+    `[build-migrate] ${directEnvName} (referenced by the schema) is not set — ` +
+      `falling back to ${source} for migrations.\n` +
+      "                Recommended: set it to the non-pooled connection string\n" +
       "                (Neon/Supabase endpoint without the pooler, e.g. port 5432)."
   );
 }
 
 const result = spawnSync("npx", ["--yes", "prisma", "migrate", "deploy"], {
-  env: { ...env, DIRECT_URL: directUrl },
+  env: { ...env, [directEnvName]: directUrl },
   stdio: "inherit",
   shell: process.platform === "win32",
 });

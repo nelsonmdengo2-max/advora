@@ -2,22 +2,26 @@
    AI credit ledger, brand center, automation workflows, English default locale. */
 
 -- ── Plan ladder: FREE / STARTER / GROWTH / PROFESSIONAL / AGENCY / ENTERPRISE ──
-ALTER TYPE "PlanTier" RENAME VALUE 'BUSINESS' TO 'GROWTH';
-ALTER TYPE "PlanTier" ADD VALUE 'PROFESSIONAL';
-ALTER TYPE "PlanTier" ADD VALUE 'ENTERPRISE';
+DO $$ BEGIN
+  ALTER TYPE "PlanTier" RENAME VALUE 'BUSINESS' TO 'GROWTH';
+EXCEPTION
+  WHEN invalid_parameter_value THEN NULL;
+END $$;
+ALTER TYPE "PlanTier" ADD VALUE IF NOT EXISTS 'PROFESSIONAL';
+ALTER TYPE "PlanTier" ADD VALUE IF NOT EXISTS 'ENTERPRISE';
 
 -- ── Campaign approval flow ──
-ALTER TYPE "CampaignStatus" ADD VALUE 'PENDING_APPROVAL';
-ALTER TYPE "CampaignStatus" ADD VALUE 'APPROVED';
-ALTER TYPE "CampaignStatus" ADD VALUE 'REJECTED';
+ALTER TYPE "CampaignStatus" ADD VALUE IF NOT EXISTS 'PENDING_APPROVAL';
+ALTER TYPE "CampaignStatus" ADD VALUE IF NOT EXISTS 'APPROVED';
+ALTER TYPE "CampaignStatus" ADD VALUE IF NOT EXISTS 'REJECTED';
 
 -- ── Extended workspace roles ──
-ALTER TYPE "WorkspaceRole" ADD VALUE 'EDITOR';
-ALTER TYPE "WorkspaceRole" ADD VALUE 'VIEWER';
+ALTER TYPE "WorkspaceRole" ADD VALUE IF NOT EXISTS 'EDITOR';
+ALTER TYPE "WorkspaceRole" ADD VALUE IF NOT EXISTS 'VIEWER';
 
 -- ── AI usage kinds (video, agent) ──
-ALTER TYPE "UsageKind" ADD VALUE 'AI_VIDEO';
-ALTER TYPE "UsageKind" ADD VALUE 'AI_AGENT';
+ALTER TYPE "UsageKind" ADD VALUE IF NOT EXISTS 'AI_VIDEO';
+ALTER TYPE "UsageKind" ADD VALUE IF NOT EXISTS 'AI_AGENT';
 
 -- ── English default locale ──
 ALTER TABLE "User" ALTER COLUMN "locale" SET DEFAULT 'en';
@@ -71,8 +75,16 @@ CREATE INDEX "CreditLog_workspaceId_kind_idx" ON "CreditLog"("workspaceId", "kin
 ALTER TABLE "CreditLog" ADD CONSTRAINT "CreditLog_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- ── Marketing automation ──
-CREATE TYPE "WorkflowTrigger" AS ENUM ('MANUAL', 'DAILY', 'WEEKLY', 'MONTHLY');
-CREATE TYPE "WorkflowRunStatus" AS ENUM ('RUNNING', 'SUCCESS', 'FAILED');
+DO $$ BEGIN
+  CREATE TYPE "WorkflowTrigger" AS ENUM ('MANUAL', 'DAILY', 'WEEKLY', 'MONTHLY');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+  CREATE TYPE "WorkflowRunStatus" AS ENUM ('RUNNING', 'SUCCESS', 'FAILED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 CREATE TABLE "Workflow" (
     "id" TEXT NOT NULL,

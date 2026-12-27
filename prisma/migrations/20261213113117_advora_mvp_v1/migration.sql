@@ -1,93 +1,93 @@
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "UserStatus" AS ENUM ('ACTIVE', 'SUSPENDED');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "PlanTier" AS ENUM ('FREE', 'STARTER', 'BUSINESS', 'AGENCY');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "WorkspaceRole" AS ENUM ('OWNER', 'ADMIN', 'MANAGER', 'MEMBER');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "CampaignObjective" AS ENUM ('AWARENESS', 'TRAFFIC', 'LEADS', 'SALES', 'ENGAGEMENT', 'PRODUCT_PROMOTION', 'APP_PROMOTION');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "CampaignStatus" AS ENUM ('DRAFT', 'SCHEDULED', 'ACTIVE', 'PAUSED', 'COMPLETED', 'ARCHIVED');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "SocialPlatform" AS ENUM ('FACEBOOK', 'INSTAGRAM', 'TIKTOK', 'YOUTUBE', 'LINKEDIN', 'X');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "ConnectionStatus" AS ENUM ('PENDING', 'CONNECTED', 'EXPIRED', 'REVOKED', 'ERROR');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "PublishStatus" AS ENUM ('QUEUED', 'PROCESSING', 'PUBLISHED', 'FAILED', 'CANCELLED');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "ContentKind" AS ENUM ('AD_COPY', 'HEADLINE', 'CAPTION', 'DESCRIPTION', 'SLOGAN', 'SALES_COPY', 'IMAGE');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "SubscriptionStatus" AS ENUM ('ACTIVE', 'CANCELED', 'PAST_DUE', 'TRIALING');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "PaymentStatus" AS ENUM ('PENDING', 'SUCCEEDED', 'FAILED', 'REFUNDED');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "UsageKind" AS ENUM ('AI_TEXT', 'AI_IMAGE');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateEnum
-DO $ BEGIN
+DO $$ BEGIN
   CREATE TYPE "NotificationType" AS ENUM ('SYSTEM', 'CAMPAIGN', 'BILLING', 'AI', 'TEAM');
 EXCEPTION
   WHEN duplicate_object THEN NULL;
-END $;
+END $$;
 
 -- CreateTable
 CREATE TABLE "User" (

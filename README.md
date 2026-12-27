@@ -26,7 +26,7 @@ environment variables in **Vercel → Project → Settings → Environment Varia
 | Variable | Required | Notes |
 | --- | --- | --- |
 | `DATABASE_URL` | Yes | Pooled runtime connection string (Neon `-pooler` / port 6543). |
-| `DIRECT_URL` | Recommended | Non-pooled connection string (Neon without `-pooler` / port 5432). Used by migrations. If omitted, the build falls back to `DATABASE_URL_UNPOOLED` (auto-set by the Neon Vercel integration), then `DATABASE_URL`. |
+| `DATABASE_URL_UNPOOLED` | Recommended | Non-pooled connection string (Neon without `-pooler` / port 5432). Referenced by the Prisma schema and used by migrations; the Neon Vercel integration sets it automatically. If omitted, the build falls back to `DIRECT_URL`, then `DATABASE_URL`. |
 | `BETTER_AUTH_SECRET` | Yes | High-entropy secret, at least 32 chars (`openssl rand -base64 32`). The app throws at runtime without it. |
 | `NEXT_PUBLIC_APP_URL` | Recommended | Public URL, e.g. `https://your-domain.vercel.app`. Auth also trusts `VERCEL_URL` automatically. |
 | `ADMIN_EMAILS` | Optional | Comma-separated emails granted the ADMIN role at sign-up. |
