@@ -21,6 +21,14 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/components/language-provider";
 import { Reveal } from "@/components/reveal";
 import { WhatsAppFloat } from "@/components/whatsapp-float";
+import {
+  FacebookIcon,
+  InstagramIcon,
+  LinkedInIcon,
+  PinterestIcon,
+  TikTokIcon,
+  YouTubeIcon,
+} from "@/components/platform-icons";
 
 const steps = [
   { n: "01", title: "Weka bidhaa yako", desc: "Eleza bidhaa, faida, walengwa na ofa yako.", icon: Package, chip: "bg-indigo-50 text-indigo-600 ring-indigo-100" },
@@ -32,6 +40,63 @@ const steps = [
     chip: "bg-cyan-50 text-cyan-600 ring-cyan-100",
   },
   { n: "03", title: "Panga kampeni", desc: "Hifadhi bidhaa na kampeni kwenye workspace ili kazi zako ziwe na mpangilio.", icon: CalendarCheck, chip: "bg-lime-50 text-lime-600 ring-lime-100" },
+];
+
+const platformAds = [
+  {
+    name: "Facebook Ads",
+    desc: "Kampeni za Feed, Stories, Reels na carousel.",
+    icon: FacebookIcon,
+    chip: "bg-[#1877F2]/10 text-[#1877F2] ring-[#1877F2]/20",
+    ring: "hover:border-[#1877F2]/50 hover:shadow-[#1877F2]/15",
+    glow: "from-[#1877F2]/25",
+    formats: ["Feed", "Stories", "Reels", "Carousel"],
+  },
+  {
+    name: "Instagram Ads",
+    desc: "Maudhui ya Stories, Reels, carousel na feed.",
+    icon: InstagramIcon,
+    chip: "bg-[#E1306C]/10 text-[#E1306C] ring-[#E1306C]/20",
+    ring: "hover:border-[#E1306C]/50 hover:shadow-[#E1306C]/15",
+    glow: "from-[#E1306C]/25",
+    formats: ["Stories", "Reels", "Carousel", "Feed"],
+  },
+  {
+    name: "TikTok Ads",
+    desc: "Video fupi, wima na matangazo ya kiasili.",
+    icon: TikTokIcon,
+    chip: "bg-slate-900/[.07] text-slate-900 ring-slate-900/15",
+    ring: "hover:border-slate-900/50 hover:shadow-slate-900/15",
+    glow: "from-[#25F4EE]/30",
+    formats: ["In-Feed", "Spark Ads", "TopView"],
+  },
+  {
+    name: "YouTube Ads",
+    desc: "Kampeni za video, Shorts na maudhui ya in-stream.",
+    icon: YouTubeIcon,
+    chip: "bg-[#FF0000]/10 text-[#FF0000] ring-[#FF0000]/20",
+    ring: "hover:border-[#FF0000]/50 hover:shadow-[#FF0000]/15",
+    glow: "from-[#FF0000]/25",
+    formats: ["In-stream", "Shorts", "Bumper"],
+  },
+  {
+    name: "LinkedIn Ads",
+    desc: "Kampeni za B2B, sponsored content na lead ads.",
+    icon: LinkedInIcon,
+    chip: "bg-[#0A66C2]/10 text-[#0A66C2] ring-[#0A66C2]/20",
+    ring: "hover:border-[#0A66C2]/50 hover:shadow-[#0A66C2]/15",
+    glow: "from-[#0A66C2]/25",
+    formats: ["Sponsored", "Lead ads", "Text ads"],
+  },
+  {
+    name: "Pinterest Ads",
+    desc: "Promoted pins na kampeni za utafutaji wa kuona.",
+    icon: PinterestIcon,
+    chip: "bg-[#E60023]/10 text-[#E60023] ring-[#E60023]/20",
+    ring: "hover:border-[#E60023]/50 hover:shadow-[#E60023]/15",
+    glow: "from-[#E60023]/25",
+    formats: ["Pins", "Idea pins", "Shopping"],
+  },
 ];
 
 const features = [
@@ -120,6 +185,9 @@ export default function Home() {
           <nav className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             <a href="#how" className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline">
               {t("ADVORA inavyofanya kazi")}
+            </a>
+            <a href="#platforms" className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline">
+              {t("Majukwaa")}
             </a>
             <a href="#features" className="hidden rounded-full px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 sm:inline">
               {t("Kwa nini biashara zitumie ADVORA")}
@@ -342,6 +410,71 @@ export default function Home() {
             ))}
           </div>
         </div>
+      </section>
+
+      {/* Ads for every platform */}
+      <section id="platforms" className="relative z-10 scroll-mt-24 mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10">
+        <Reveal>
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-indigo-600">{t("PLATFORM COVERAGE")}</p>
+            <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">{t("Matangazo kwa kila jukwaa")}</h2>
+            <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
+              {t("Tengeneza maudhui yaliyoandaliwa kwa kila jukwaa — muundo, vipimo na mitindo yanayofaa hadhira yako.")}
+            </p>
+          </div>
+        </Reveal>
+        <div className="mt-11 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {platformAds.map((platform, index) => (
+            <Reveal key={platform.name} delay={(index % 3) * 90}>
+              <article
+                className={
+                  "group relative h-full overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl " +
+                  platform.ring
+                }
+              >
+                {/* animated glow on hover */}
+                <span
+                  aria-hidden="true"
+                  className={"pointer-events-none absolute -top-24 right-0 h-48 w-48 rounded-full bg-gradient-to-br to-transparent opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100 " + platform.glow}
+                />
+                <div className="relative flex items-center justify-between">
+                  <span className={"grid h-12 w-12 place-items-center rounded-2xl ring-1 transition duration-300 group-hover:scale-110 group-hover:rotate-3 " + platform.chip}>
+                    <platform.icon className="h-5.5 w-5.5" />
+                  </span>
+                  <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-[9px] font-extrabold tracking-[.18em] text-slate-500 transition group-hover:border-slate-300 group-hover:text-slate-700">
+                    {t("JUKWAA LA MATANGAZO")}
+                  </span>
+                </div>
+                <h3 className="relative mt-6 text-xl font-extrabold tracking-tight text-slate-900">{platform.name}</h3>
+                <p className="relative mt-2.5 text-sm leading-7 text-slate-600">{t(platform.desc)}</p>
+                <div className="relative mt-4 flex flex-wrap gap-1.5">
+                  {platform.formats.map((format) => (
+                    <span key={format} className="rounded-full bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200 transition group-hover:bg-slate-100 group-hover:text-slate-700">
+                      {format}
+                    </span>
+                  ))}
+                </div>
+                <div className="relative mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <Link
+                    href="/dashboard/ads"
+                    className="inline-flex items-center gap-1.5 text-sm font-extrabold text-indigo-600 transition group-hover:gap-2.5 group-hover:text-indigo-700"
+                  >
+                    {t("Tengeneza tangazo")}
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+                  </Link>
+                  <span className="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-400 transition duration-300 group-hover:bg-indigo-50 group-hover:text-indigo-600">
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </div>
+              </article>
+            </Reveal>
+          ))}
+        </div>
+        <Reveal delay={120}>
+          <p className="mt-8 text-center text-xs font-medium text-slate-500">
+            {t("Unganisha akaunti yako na anza kutengeneza maudhui kwa majukwaa yote kutoka dashibodi moja.")}
+          </p>
+        </Reveal>
       </section>
 
       {/* Features */}
