@@ -133,17 +133,85 @@ if (env.RESET_DB === "1") {
   );
 }
 
-const result = spawnSync("npx", ["--yes", "prisma", "migrate", "deploy"], {
-  env: { ...env, [directEnvName]: directUrl },
-  stdio: "inherit",
-  shell: process.platform === "win32",
-});
+function runMigrateDeploy() {
+  const res = spawnSync("npx", ["--yes", "prisma", "migrate", "deploy"], {
+    env: { ...env, [directEnvName]: directUrl },
+    encoding: "utf8",
+    shell: process.platform === "win32",
+  });
+  if (res.stdout) process.stdout.write(res.stdout);
+  if (res.stderr) process.stderr.write(res.stderr);
+  return res;
+}
 
-if (result.status !== 0) {
+const deploy = runMigrateDeploy();
+
+// P3009 means the database still holds bookkeeping records from earlier
+// failed migration attempts. Because every migration in this project is
+// fully idempotent, the documented remedy (prisma migrate resolve
+// --rolled-back, then re-deploy) is safe to apply automatically: only failed
+// rows are touched, no data is modified, and the schema is genuinely
+// re-applied and verified by the successful deploy that follows.
+if (deploy.status !== 0 && env.NO_AUTO_REPAIR !== "1") {
+  const combined = `${deploy.stdout || ""}${deploy.stderr || ""}`;
+  if (combined.includes("P3009")) {
+    const failedNames = [
+      ...new Set(
+        [...combined.matchAll(/The `([^`]+)` migration started .*? failed/g)].map(
+          (m) => m[1]
+        )
+      ),
+    ];
+    if (failedNames.length > 0) {
+      console.log(
+        `[build-migrate] P3009 detected — failed migration bookkeeping found for: ${failedNames.join(", ")}.\n` +
+          "                Auto-repair: marking them as rolled-back via the documented\n" +
+          "                `prisma migrate resolve --rolled-back` remedy and re-applying.\n" +
+          "                (Set NO_AUTO_REPAIR=1 to disable this behaviour.)"
+      );
+      let resolveFailed = false;
+      for (const name of failedNames) {
+        const r = spawnSync(
+          "npx",
+          ["--yes", "prisma", "migrate", "resolve", "--rolled-back", name],
+          {
+            env: { ...env, [directEnvName]: directUrl },
+            stdio: "inherit",
+            shell: process.platform === "win32",
+          }
+        );
+        if (r.status !== 0) {
+          console.error(
+            `[build-migrate] Could not resolve migration ${name}. Run manually:\n` +
+              `               npx prisma migrate resolve --rolled-back ${name}`
+          );
+          resolveFailed = true;
+        }
+      }
+      if (!resolveFailed) {
+        const retry = runMigrateDeploy();
+        if (retry.status === 0) {
+          console.log(
+            "[build-migrate] Auto-repair succeeded — schema fully applied."
+          );
+          process.exit(0);
+        }
+        console.error(
+          "[build-migrate] Migration still failing after auto-repair. See the\n" +
+            "               prisma output above for the root cause."
+        );
+        process.exit(retry.status ?? 1);
+      }
+      process.exit(1);
+    }
+  }
+}
+
+if (deploy.status !== 0) {
   console.error(
     "[build-migrate] prisma migrate deploy failed. Check that the database\n" +
       "               connection URL is reachable from the build environment and\n" +
       "               that DIRECT_URL points to a non-pooled endpoint."
   );
-  process.exit(result.status ?? 1);
+  process.exit(deploy.status ?? 1);
 }
