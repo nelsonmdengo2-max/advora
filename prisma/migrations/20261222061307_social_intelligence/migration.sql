@@ -1,5 +1,5 @@
 -- CreateTable
-CREATE TABLE "SocialPost" (
+CREATE TABLE IF NOT EXISTS "SocialPost" (
     "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "socialAccountId" TEXT,
@@ -21,7 +21,7 @@ CREATE TABLE "SocialPost" (
 );
 
 -- CreateTable
-CREATE TABLE "Competitor" (
+CREATE TABLE IF NOT EXISTS "Competitor" (
     "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE "Competitor" (
 );
 
 -- CreateTable
-CREATE TABLE "SavedAd" (
+CREATE TABLE IF NOT EXISTS "SavedAd" (
     "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "competitorId" TEXT,
@@ -55,25 +55,45 @@ CREATE TABLE "SavedAd" (
 );
 
 -- CreateIndex
-CREATE INDEX "SocialPost_workspaceId_status_scheduledAt_idx" ON "SocialPost"("workspaceId", "status", "scheduledAt");
+CREATE INDEX IF NOT EXISTS "SocialPost_workspaceId_status_scheduledAt_idx" ON "SocialPost"("workspaceId", "status", "scheduledAt");
 
 -- CreateIndex
-CREATE INDEX "Competitor_workspaceId_idx" ON "Competitor"("workspaceId");
+CREATE INDEX IF NOT EXISTS "Competitor_workspaceId_idx" ON "Competitor"("workspaceId");
 
 -- CreateIndex
-CREATE INDEX "SavedAd_workspaceId_idx" ON "SavedAd"("workspaceId");
+CREATE INDEX IF NOT EXISTS "SavedAd_workspaceId_idx" ON "SavedAd"("workspaceId");
 
 -- AddForeignKey
-ALTER TABLE "SocialPost" ADD CONSTRAINT "SocialPost_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "SocialPost" ADD CONSTRAINT "SocialPost_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "SocialPost" ADD CONSTRAINT "SocialPost_socialAccountId_fkey" FOREIGN KEY ("socialAccountId") REFERENCES "SocialAccount"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "SocialPost" ADD CONSTRAINT "SocialPost_socialAccountId_fkey" FOREIGN KEY ("socialAccountId") REFERENCES "SocialAccount"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "Competitor" ADD CONSTRAINT "Competitor_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "Competitor" ADD CONSTRAINT "Competitor_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "SavedAd" ADD CONSTRAINT "SavedAd_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "SavedAd" ADD CONSTRAINT "SavedAd_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- AddForeignKey
-ALTER TABLE "SavedAd" ADD CONSTRAINT "SavedAd_competitorId_fkey" FOREIGN KEY ("competitorId") REFERENCES "Competitor"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+DO $$ BEGIN
+  ALTER TABLE "SavedAd" ADD CONSTRAINT "SavedAd_competitorId_fkey" FOREIGN KEY ("competitorId") REFERENCES "Competitor"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;

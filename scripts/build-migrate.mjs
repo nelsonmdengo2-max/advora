@@ -92,6 +92,47 @@ if (!env[directEnvName]) {
   );
 }
 
+// Opt-in database repair helpers. Both are explicit and must be enabled via
+// environment variables so a build can never silently destroy data.
+function prismaDbExecute(sql) {
+  const res = spawnSync(
+    "npx",
+    ["--yes", "prisma", "db", "execute", "--url", directUrl, "--stdin"],
+    {
+      env: { ...env, [directEnvName]: directUrl },
+      input: sql,
+      stdio: ["pipe", "inherit", "inherit"],
+      shell: process.platform === "win32",
+    }
+  );
+  if (res.status !== 0) {
+    console.error("[build-migrate] prisma db execute failed.");
+    process.exit(res.status ?? 1);
+  }
+}
+
+if (env.RESET_DB === "1") {
+  console.log(
+    "[build-migrate] RESET_DB=1 — DROPPING the public schema (all tables,\n" +
+      "                types and migration history) and recreating it empty.\n" +
+      "                Only use this on databases where losing data is acceptable\n" +
+      "                (e.g. a preview database stuck in a half-migrated state).\n" +
+      "                Remove the RESET_DB variable after this deploy succeeds."
+  );
+  prismaDbExecute("DROP SCHEMA IF EXISTS public CASCADE;\nCREATE SCHEMA public;");
+} else if (env.REPAIR_MIGRATIONS === "1") {
+  // Clear failed-migration bookkeeping (rows with finished_at IS NULL) so
+  // prisma migrate deploy stops refusing with P3009 and re-applies the
+  // migrations — which are fully idempotent and safe to re-run.
+  console.log(
+    "[build-migrate] REPAIR_MIGRATIONS=1 — clearing failed migration\n" +
+      "                bookkeeping entries so pending migrations can re-apply."
+  );
+  prismaDbExecute(
+    'DELETE FROM "_prisma_migrations" WHERE finished_at IS NULL;'
+  );
+}
+
 const result = spawnSync("npx", ["--yes", "prisma", "migrate", "deploy"], {
   env: { ...env, [directEnvName]: directUrl },
   stdio: "inherit",

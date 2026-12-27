@@ -35,3 +35,17 @@ environment variables in **Vercel → Project → Settings → Environment Varia
 If migrations cannot reach the database, set `SKIP_MIGRATIONS=1` to build
 without them, but the database will not have the schema applied until you run
 `npm run db:deploy` against it.
+
+### Repairing a stuck database
+
+All migrations are fully idempotent (safe to re-run over an existing schema).
+If `prisma migrate deploy` refuses with `P3009` ("migrate found failed
+migrations"), the database still holds a bookkeeping record from an earlier
+failed attempt. Two opt-in build variables repair this:
+
+- `REPAIR_MIGRATIONS=1` — clears the failed bookkeeping rows and re-applies
+  pending migrations. Use this when the database may contain real data.
+- `RESET_DB=1` — **deletes everything** in the `public` schema (tables, types,
+  migration history) and applies the full chain from scratch. Use this only on
+  databases where losing data is acceptable, e.g. a preview database stuck in
+  a half-migrated state. Remove the variable once the deploy succeeds.

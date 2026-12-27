@@ -28,7 +28,7 @@ ALTER TABLE "User" ALTER COLUMN "locale" SET DEFAULT 'en';
 ALTER TABLE "AdContent" ALTER COLUMN "language" SET DEFAULT 'en';
 
 -- ── Brand center ──
-CREATE TABLE "Brand" (
+CREATE TABLE IF NOT EXISTS "Brand" (
     "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
@@ -44,19 +44,31 @@ CREATE TABLE "Brand" (
 
     CONSTRAINT "Brand_pkey" PRIMARY KEY ("id")
 );
-CREATE INDEX "Brand_workspaceId_createdAt_idx" ON "Brand"("workspaceId", "createdAt");
-ALTER TABLE "Brand" ADD CONSTRAINT "Brand_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX IF NOT EXISTS "Brand_workspaceId_createdAt_idx" ON "Brand"("workspaceId", "createdAt");
+DO $$ BEGIN
+  ALTER TABLE "Brand" ADD CONSTRAINT "Brand_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
-ALTER TABLE "Product" ADD COLUMN "brandId" TEXT;
-CREATE INDEX "Product_brandId_idx" ON "Product"("brandId");
-ALTER TABLE "Product" ADD CONSTRAINT "Product_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Product" ADD COLUMN IF NOT EXISTS "brandId" TEXT;
+CREATE INDEX IF NOT EXISTS "Product_brandId_idx" ON "Product"("brandId");
+DO $$ BEGIN
+  ALTER TABLE "Product" ADD CONSTRAINT "Product_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
-ALTER TABLE "Campaign" ADD COLUMN "brandId" TEXT;
-CREATE INDEX "Campaign_brandId_idx" ON "Campaign"("brandId");
-ALTER TABLE "Campaign" ADD CONSTRAINT "Campaign_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Campaign" ADD COLUMN IF NOT EXISTS "brandId" TEXT;
+CREATE INDEX IF NOT EXISTS "Campaign_brandId_idx" ON "Campaign"("brandId");
+DO $$ BEGIN
+  ALTER TABLE "Campaign" ADD CONSTRAINT "Campaign_brandId_fkey" FOREIGN KEY ("brandId") REFERENCES "Brand"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- ── AI credit ledger ──
-CREATE TABLE "CreditLog" (
+CREATE TABLE IF NOT EXISTS "CreditLog" (
     "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "userId" TEXT,
@@ -70,9 +82,13 @@ CREATE TABLE "CreditLog" (
 
     CONSTRAINT "CreditLog_pkey" PRIMARY KEY ("id")
 );
-CREATE INDEX "CreditLog_workspaceId_createdAt_idx" ON "CreditLog"("workspaceId", "createdAt");
-CREATE INDEX "CreditLog_workspaceId_kind_idx" ON "CreditLog"("workspaceId", "kind");
-ALTER TABLE "CreditLog" ADD CONSTRAINT "CreditLog_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX IF NOT EXISTS "CreditLog_workspaceId_createdAt_idx" ON "CreditLog"("workspaceId", "createdAt");
+CREATE INDEX IF NOT EXISTS "CreditLog_workspaceId_kind_idx" ON "CreditLog"("workspaceId", "kind");
+DO $$ BEGIN
+  ALTER TABLE "CreditLog" ADD CONSTRAINT "CreditLog_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
 -- ── Marketing automation ──
 DO $$ BEGIN
@@ -86,7 +102,7 @@ EXCEPTION
   WHEN duplicate_object THEN NULL;
 END $$;
 
-CREATE TABLE "Workflow" (
+CREATE TABLE IF NOT EXISTS "Workflow" (
     "id" TEXT NOT NULL,
     "workspaceId" TEXT NOT NULL,
     "name" TEXT NOT NULL,
@@ -101,10 +117,14 @@ CREATE TABLE "Workflow" (
 
     CONSTRAINT "Workflow_pkey" PRIMARY KEY ("id")
 );
-CREATE INDEX "Workflow_workspaceId_createdAt_idx" ON "Workflow"("workspaceId", "createdAt");
-ALTER TABLE "Workflow" ADD CONSTRAINT "Workflow_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX IF NOT EXISTS "Workflow_workspaceId_createdAt_idx" ON "Workflow"("workspaceId", "createdAt");
+DO $$ BEGIN
+  ALTER TABLE "Workflow" ADD CONSTRAINT "Workflow_workspaceId_fkey" FOREIGN KEY ("workspaceId") REFERENCES "Workspace"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
-CREATE TABLE "WorkflowRun" (
+CREATE TABLE IF NOT EXISTS "WorkflowRun" (
     "id" TEXT NOT NULL,
     "workflowId" TEXT NOT NULL,
     "status" "WorkflowRunStatus" NOT NULL DEFAULT 'RUNNING',
@@ -115,5 +135,9 @@ CREATE TABLE "WorkflowRun" (
 
     CONSTRAINT "WorkflowRun_pkey" PRIMARY KEY ("id")
 );
-CREATE INDEX "WorkflowRun_workflowId_startedAt_idx" ON "WorkflowRun"("workflowId", "startedAt");
-ALTER TABLE "WorkflowRun" ADD CONSTRAINT "WorkflowRun_workflowId_fkey" FOREIGN KEY ("workflowId") REFERENCES "Workflow"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+CREATE INDEX IF NOT EXISTS "WorkflowRun_workflowId_startedAt_idx" ON "WorkflowRun"("workflowId", "startedAt");
+DO $$ BEGIN
+  ALTER TABLE "WorkflowRun" ADD CONSTRAINT "WorkflowRun_workflowId_fkey" FOREIGN KEY ("workflowId") REFERENCES "Workflow"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
