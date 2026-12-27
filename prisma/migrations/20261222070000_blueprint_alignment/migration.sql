@@ -7,6 +7,12 @@ DO $$ BEGIN
 EXCEPTION
   WHEN invalid_parameter_value THEN NULL;
 END $$;
+-- Insurance for databases whose pre-existing PlanTier enum pre-dates the
+-- rename above (e.g. no 'BUSINESS' label to rename): guarantee every label of
+-- the 6-tier ladder exists. IF NOT EXISTS makes each line a no-op otherwise.
+ALTER TYPE "PlanTier" ADD VALUE IF NOT EXISTS 'GROWTH';
+ALTER TYPE "PlanTier" ADD VALUE IF NOT EXISTS 'STARTER';
+ALTER TYPE "PlanTier" ADD VALUE IF NOT EXISTS 'AGENCY';
 ALTER TYPE "PlanTier" ADD VALUE IF NOT EXISTS 'PROFESSIONAL';
 ALTER TYPE "PlanTier" ADD VALUE IF NOT EXISTS 'ENTERPRISE';
 
