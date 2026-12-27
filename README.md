@@ -16,3 +16,22 @@ AI-powered advertising and marketing automation platform.
 5. Start with `npm run dev`.
 
 Do not commit secrets. Media files must use object storage, not the deployment filesystem. Publishing jobs must be processed through a durable queue/worker rather than relying on a web request staying alive.
+
+## Deploying to Vercel
+
+The build runs `prisma generate` → migrations → `next build`. Set these
+environment variables in **Vercel → Project → Settings → Environment Variables**
+(for *Production*, *Preview* and *Development*):
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Pooled runtime connection string (Neon `-pooler` / port 6543). |
+| `DIRECT_URL` | Recommended | Non-pooled connection string (Neon without `-pooler` / port 5432). Used by migrations. If omitted, the build falls back to `DATABASE_URL_UNPOOLED` (auto-set by the Neon Vercel integration), then `DATABASE_URL`. |
+| `BETTER_AUTH_SECRET` | Yes | High-entropy secret, at least 32 chars (`openssl rand -base64 32`). The app throws at runtime without it. |
+| `NEXT_PUBLIC_APP_URL` | Recommended | Public URL, e.g. `https://your-domain.vercel.app`. Auth also trusts `VERCEL_URL` automatically. |
+| `ADMIN_EMAILS` | Optional | Comma-separated emails granted the ADMIN role at sign-up. |
+| `OPENAI_API_KEY` | Optional | When empty, the built-in AI provider is used. |
+
+If migrations cannot reach the database, set `SKIP_MIGRATIONS=1` to build
+without them, but the database will not have the schema applied until you run
+`npm run db:deploy` against it.
